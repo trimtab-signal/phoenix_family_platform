@@ -78,15 +78,13 @@ jobs:
           echo "=== install/upgrade pip/setuptools/wheel ===" | tee -a "$LOG"
           python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
           echo "=== begin pip install (verbose) ===" | tee -a "$LOG"
-          # Create a CI-friendly requirements file that excludes desktop/window-only packages
-          # and write it to the workspace root so it is visible to subsequent steps.
-          grep -vE "^(kivy|Kivy|kivy-deps|Kivy-Garden|kivymd|pypiwin32|pywin32|tk==|customtkinter|ttkthemes)" "$WORKSPACE/requirements.txt" > "$WORKSPACE/requirements-ci.txt" || true
-          # Fallback: if the filtered requirements file is empty (some repos include desktop-only only deps),
-          # create a minimal CI requirements file by removing the strict desktop packages but preserve others.
+          # Use a deterministic Python script to generate a CI-friendly requirements file
+          # This avoids shell greps and heredoc pitfalls and guarantees a non-empty file.
+          echo "Generating $WORKSPACE/requirements-ci.txt via scripts/generate_requirements_ci.py" | tee -a "$LOG"
+          python "$WORKSPACE/scripts/generate_requirements_ci.py" "$WORKSPACE" 2>&1 | tee -a "$LOG" || true
           if [ ! -s "$WORKSPACE/requirements-ci.txt" ]; then
-            echo "requirements-ci.txt is empty; regenerating fallback using grep -iEv (case-insensitive)" | tee -a "$LOG"
-            # Use grep -iEv for case-insensitive exclusion; more portable than awk IGNORECASE on some runners
-            grep -iEv '^(kivy|kivy-deps|kivy-garden|kivymd|pypiwin32|pywin32|tk|customtkinter|ttkthemes)' "$WORKSPACE/requirements.txt" > "$WORKSPACE/requirements-ci.txt" || true
+            echo "ERROR: $WORKSPACE/requirements-ci.txt is empty after generation" | tee -a "$LOG"
+            exit 2
           fi
           echo "Created $WORKSPACE/requirements-ci.txt with $(wc -l < \"$WORKSPACE/requirements-ci.txt\" || echo 0) lines" | tee -a "$LOG"
           # Debug: show the first few lines and permissions so we can diagnose missing-file issues
