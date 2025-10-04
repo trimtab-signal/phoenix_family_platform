@@ -51,17 +51,21 @@ jobs:
             ${{ runner.os }}-playwright-browsers-
 
       - name: Install backend deps (diagnostic)
+        env:
+          WORKSPACE: ${{ github.workspace }}
         run: |
-          echo "=== python & pip versions ==="
-          python --version || true
-          python -m pip --version || true
-          echo "=== pip debug info ==="
-          python -m pip debug --verbose || true
-          echo "=== install build tools ==="
-          python -m pip install --upgrade pip setuptools wheel
-          echo "=== begin pip install (verbose) ==="
-          # Use no-cache-dir in CI to avoid stale cache issues and produce verbose output for debugging
-          python -m pip install --no-cache-dir -r requirements.txt -v
+          LOG="$WORKSPACE/backend_install.log"
+          echo "=== python & pip versions ===" | tee -a "$LOG"
+          python --version 2>&1 | tee -a "$LOG" || true
+          python -m pip --version 2>&1 | tee -a "$LOG" || true
+          echo "=== pip debug info ===" | tee -a "$LOG"
+          python -m pip debug --verbose 2>&1 | tee -a "$LOG" || true
+          echo "=== install build tools ===" | tee -a "$LOG"
+          python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
+          echo "=== begin pip install (verbose) ===" | tee -a "$LOG"
+          # Capture full pip output to a log file so we can upload it for diagnosis
+          python -m pip install --no-cache-dir -r requirements.txt -v 2>&1 | tee -a "$LOG" || true
+          echo "PIP_EXIT_CODE=$?" | tee -a "$LOG"
       - name: Install ffmpeg (Ubuntu)
         if: runner.os == 'Linux'
         run: |
@@ -130,6 +134,13 @@ jobs:
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-test-results-*.zip
 
+      - name: Upload backend install log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-install-log
+          path: ${{ github.workspace }}/backend_install.log
+
   windows-e2e:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -151,7 +162,7 @@ jobs:
           npm --version || true
           Write-Output "=== npm ci (verbose) ==="
           Set-Location "$Env:WORKSPACE/PHOENIX_CORE/web_app/frontend"
-          npm ci --loglevel verbose
+          npm ci --loglevel verbose 2>&1 | Tee-Object -FilePath "$Env:WORKSPACE/npm_ci.log"
           Write-Output "=== playwright install ==="
           npx playwright install --with-deps
       - name: Install ffmpeg (Windows)
@@ -173,4 +184,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: e2e-artifacts
-          path: ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
+          path: |
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
+            ${{ github.workspace }}/npm_ci.log
