@@ -60,7 +60,11 @@ jobs:
           python -m pip --version 2>&1 | tee -a "$LOG" || true
           echo "=== pip debug info ===" | tee -a "$LOG"
           python -m pip debug --verbose 2>&1 | tee -a "$LOG" || true
-          echo "=== install build tools ===" | tee -a "$LOG"
+          echo "=== apt update & install system build deps (for binary wheels) ===" | tee -a "$LOG"
+          # Install common build deps that often cause pip wheel build failures
+          sudo apt-get update 2>&1 | tee -a "$LOG" || true
+          sudo apt-get install -y build-essential pkg-config libsndfile1 libsndfile1-dev libssl-dev libffi-dev python3-dev 2>&1 | tee -a "$LOG" || true
+          echo "=== install/upgrade pip/setuptools/wheel ===" | tee -a "$LOG"
           python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
           echo "=== begin pip install (verbose) ===" | tee -a "$LOG"
           # Capture full pip output to a log file so we can upload it for diagnosis
@@ -98,9 +102,9 @@ jobs:
         run: |
           cd "$WORKSPACE"
           python -m uvicorn PHOENIX_CORE.web_app.web_app.main:app --host 127.0.0.1 --port 8000 &
-          # Wait for status endpoint
+          # Wait for root status endpoint (the app exposes status at '/')
           for i in $(seq 1 30); do
-            curl -sSf http://127.0.0.1:8000/api/status && break || sleep 1
+            curl -sSf http://127.0.0.1:8000/ && break || sleep 1
           done
 
       - name: Run Playwright diary spec
