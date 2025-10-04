@@ -93,19 +93,29 @@ jobs:
       - name: Install frontend deps & Playwright (diagnostic)
         env:
           WORKSPACE: ${{ github.workspace }}
-        working-directory: PHOENIX_CORE/web_app/frontend
         run: |
           echo "=== $WORKSPACE contents (top-level) ==="
           ls -la "$WORKSPACE" || true
           echo "=== node / npm versions ==="
           node --version || true
           npm --version || true
-          if [ ! -d "$WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
-            echo "ERROR: frontend directory not found: $WORKSPACE/PHOENIX_CORE/web_app/frontend" >&2
-            echo "Listing $WORKSPACE for debugging:" || true
-            ls -la "$WORKSPACE" || true
+          echo "Locating frontend directory under $WORKSPACE (looking for PHOENIX_CORE/web_app/frontend)"
+          FRONTEND_DIR=$(python - <<'PY'
+import os
+root = os.environ['GITHUB_WORKSPACE'] if 'GITHUB_WORKSPACE' in os.environ else os.environ.get('WORKSPACE')
+for dirpath, dirs, files in os.walk(root):
+    if dirpath.replace('\\\\','/').endswith('PHOENIX_CORE/web_app/frontend'):
+        print(dirpath)
+        break
+PY
+)
+          if [ -z "$FRONTEND_DIR" ]; then
+            echo "ERROR: frontend directory not found under workspace: $WORKSPACE" >&2
+            echo "Top-level listing:"; ls -la "$WORKSPACE" || true
             exit 2
           fi
+          echo "Found frontend at: $FRONTEND_DIR"
+          cd "$FRONTEND_DIR"
           echo "Installing frontend dependencies (npm ci)"
           npm ci --verbose || true
           echo "Installing Playwright browsers (npx playwright install --with-deps)"
@@ -162,19 +172,22 @@ jobs:
         shell: pwsh
         env:
           WORKSPACE: ${{ github.workspace }}
-        working-directory: PHOENIX_CORE/web_app/frontend
         run: |
           Write-Output "=== $Env:WORKSPACE contents (top-level) ==="
           Get-ChildItem -Path "$Env:WORKSPACE" -Force | Select-Object -First 200 | ForEach-Object { Write-Output $_ }
           Write-Output "=== node / npm versions ==="
           node --version || true
           npm --version || true
-          if (-Not (Test-Path "$Env:WORKSPACE/PHOENIX_CORE/web_app/frontend")) {
-            Write-Error "ERROR: frontend directory not found: $Env:WORKSPACE/PHOENIX_CORE/web_app/frontend"
+          Write-Output "Locating frontend directory under $Env:WORKSPACE (PHOENIX_CORE\web_app\frontend)"
+          $frontend = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
+          if (-not $frontend) {
+            Write-Error "ERROR: frontend directory not found under $Env:WORKSPACE"
             Write-Output "Listing $Env:WORKSPACE for debugging"
             Get-ChildItem -Path "$Env:WORKSPACE" -Force | ForEach-Object { Write-Output $_ }
             exit 2
           }
+          Write-Output "Found frontend at: $($frontend.FullName)"
+          Set-Location $frontend.FullName
           Write-Output "=== npm ci (verbose) ==="
           npm ci --loglevel verbose 2>&1 | Tee-Object -FilePath "$Env:WORKSPACE/npm_ci.log"
           Write-Output "=== playwright install ==="
