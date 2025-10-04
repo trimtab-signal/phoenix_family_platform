@@ -333,9 +333,11 @@ jobs:
             } catch {
               Write-Warning "git fallback fetch/checkout failed or frontend still missing"
             }
+
             # refresh detection after attempted fetch
             $frontendFile = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('package.json') -or $_.Name -like 'vite.config.*' } | Select-Object -First 1
             if ($frontendFile) { $frontend = $frontendFile.Directory }
+
             if (-not $frontend) {
               # Attempt archive-download fallback via GitHub API zipball
               Write-Output "Attempting archive-download fallback to retrieve frontend"
@@ -360,9 +362,18 @@ jobs:
                 if (Test-Path $archive) { Remove-Item -Path $archive -Force -ErrorAction SilentlyContinue }
                 if (Test-Path (Join-Path $Env:WORKSPACE 'repo_tmp')) { Remove-Item -Path (Join-Path $Env:WORKSPACE 'repo_tmp') -Recurse -Force -ErrorAction SilentlyContinue }
               }
-              if (-not $frontend) { $Env:FRONTEND_DIR = '' }
-            else { Write-Output "Found frontend after git fallback at: $($frontend.FullName)" }
-            
+
+              if (-not $frontend) {
+                # still not found after archive fallback
+                $Env:FRONTEND_DIR = ''
+              } else {
+                Write-Output "Found frontend after archive fallback at: $($frontend.FullName)"
+              }
+
+            } else {
+              Write-Output "Found frontend after git fallback at: $($frontend.FullName)"
+            }
+
           } else {
             Write-Output "Found frontend at: $($frontend.FullName)"
             Set-Location $frontend.FullName
