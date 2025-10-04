@@ -232,16 +232,22 @@ jobs:
             curl -sSf http://127.0.0.1:8000/ && break || sleep 1
           done
 
-      - name: Run Playwright diary spec
+      - name: Run Playwright diary spec + smoke
         env:
           VITE_DISABLE_SOUND_MODAL: '1'
           WORKSPACE: ${{ github.workspace }}
+          # Prefer an explicit FRONTEND_URL if the CI job provides it; otherwise tests will probe common ports
+          FRONTEND_URL: ${{ env.FRONTEND_URL || '' }}
         run: |
           if [ -z "$FRONTEND_DIR" ]; then
             echo "FRONTEND_DIR not set; skipping Playwright run"
           else
             cd "$FRONTEND_DIR"
-            npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results || true
+            # Ensure Playwright produces an HTML report and a stable test-results output
+            npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results --workers=1 || true
+            npx playwright test tests/playwright/smoke.spec.ts --reporter=html --output=./test-results --workers=1 || true
+            # Also generate a playwright-report directory for compatibility with previous CI consumers
+            npx playwright show-report --output=playwright-report || true
           fi
 
       - name: Zip Playwright results (always)
@@ -287,6 +293,8 @@ jobs:
           path: |
             ${{ github.workspace }}/frontend_diag_*.zip
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/npm_ci.log
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report/**
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
 
       - name: Upload Playwright report
         if: always()
@@ -294,8 +302,8 @@ jobs:
         with:
           name: playwright-report
           path: |
-            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report
-            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report/**
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-test-results-*.zip
 
       - name: Create CI diagnostic file (frontend)
