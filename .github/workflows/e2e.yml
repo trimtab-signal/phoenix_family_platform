@@ -15,6 +15,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: true
+          clean: true
+          lfs: false
+          submodules: false
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -131,6 +135,22 @@ jobs:
             echo "Frontend directory missing in checkout; attempting to fetch from origin/main"
             git fetch origin main --depth=1 || true
             git checkout origin/main -- PHOENIX_CORE/web_app/frontend || true
+            # If git checkout fails (sparse or shallow), attempt a lightweight git clone of the repo and copy the frontend dir
+            if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+              echo "Checkout fallback didn't produce frontend; attempting temporary git clone fallback"
+              TMP_CLONE="$GITHUB_WORKSPACE/repo_clone_tmp"
+              rm -rf "$TMP_CLONE" || true
+              git clone --depth=1 --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" "$TMP_CLONE" || true
+              if [ -d "$TMP_CLONE" ]; then
+                git -C "$TMP_CLONE" checkout "${GITHUB_SHA}" -- PHOENIX_CORE/web_app/frontend || true
+                if [ -d "$TMP_CLONE/PHOENIX_CORE/web_app/frontend" ]; then
+                  mkdir -p "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app"
+                  mv "$TMP_CLONE/PHOENIX_CORE/web_app/frontend" "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend" || true
+                  echo "Copied frontend from temporary clone"
+                fi
+                rm -rf "$TMP_CLONE" || true
+              fi
+            fi
             # If checkout didn't bring the frontend, try archive-download fallback
             if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
               echo "Git checkout fallback did not provide frontend; attempting zip archive fallback"
@@ -149,6 +169,10 @@ jobs:
                 echo "Archive fallback did not contain frontend"
               fi
               rm -rf "$GITHUB_WORKSPACE/repo_tmp" "$ARCHIVE" || true
+              # final sanity: if frontend is now present, echo location
+              if [ -d "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend" ]; then
+                echo "Final frontend path: ${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend"
+              fi
             fi
           else
             echo "Frontend directory already present in checkout"
@@ -301,6 +325,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          clean: true
+          lfs: false
+          submodules: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -339,6 +368,26 @@ jobs:
             if ($frontendFile) { $frontend = $frontendFile.Directory }
 
             if (-not $frontend) {
+              # Attempt lightweight git clone fallback (copy frontend from a shallow clone)
+              Write-Output "Attempting temporary git clone fallback on Windows"
+              $tmpClone = Join-Path $Env:WORKSPACE 'repo_clone_tmp'
+              Remove-Item -LiteralPath $tmpClone -Recurse -Force -ErrorAction SilentlyContinue
+              try {
+                git clone --depth=1 --no-checkout "https://github.com/$($Env:GITHUB_REPOSITORY).git" $tmpClone 2>&1 | Write-Output
+                git -C $tmpClone checkout "$($Env:GITHUB_SHA)" -- PHOENIX_CORE/web_app/frontend 2>&1 | Write-Output
+                if (Test-Path (Join-Path $tmpClone 'PHOENIX_CORE\web_app\frontend')) {
+                  $dest = Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend'
+                  New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+                  Copy-Item -Path (Join-Path $tmpClone 'PHOENIX_CORE\web_app\frontend') -Destination $dest -Recurse -Force
+                  Write-Output "Copied frontend from temporary clone"
+                  $frontend = Get-Item -Path $dest
+                }
+              } catch {
+                Write-Warning "git clone fallback failed: $($_.Exception.Message)"
+              } finally {
+                Remove-Item -LiteralPath $tmpClone -Recurse -Force -ErrorAction SilentlyContinue
+              }
+
               # Attempt archive-download fallback via GitHub API zipball
               Write-Output "Attempting archive-download fallback to retrieve frontend"
               $archive = Join-Path $Env:WORKSPACE ("repo_$($Env:GITHUB_SHA).zip")
