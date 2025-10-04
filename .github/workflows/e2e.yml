@@ -185,8 +185,18 @@ jobs:
           fi
 
       - name: Zip Playwright results (always)
-        working-directory: PHOENIX_CORE/web_app/frontend
         run: |
+          if [ -n "$FRONTEND_DIR" ] && [ -d "$FRONTEND_DIR" ]; then
+            echo "Using discovered FRONTEND_DIR: $FRONTEND_DIR"
+            cd "$FRONTEND_DIR"
+            if [ -d ./test-results ]; then
+              zip -r "$WORKSPACE/playwright-test-results-$(date +%s).zip" ./test-results || true
+            else
+              echo "No test-results directory found in $FRONTEND_DIR"
+            fi
+          else
+            echo "FRONTEND_DIR not set; skipping Playwright zip step"
+          fi
           if [ -d ./test-results ]; then
             zip -r playwright-test-results-$(date +%s).zip ./test-results || true
           fi
