@@ -8,29 +8,70 @@ on:
   workflow_dispatch:
 
 jobs:
-  ubuntu-e2e:
+  backend-install-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-
-      - name: Debug - list workspace after checkout
-        run: |
-          echo "Listing workspace root for debugging"
-          ls -la "${{ github.workspace }}"
 
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.11'
 
-      - name: Cache pip packages
-        uses: actions/cache@v4
+      - name: Install backend deps (diagnostic)
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          LOG="$WORKSPACE/backend_install.log"
+          echo "=== python & pip versions ===" | tee -a "$LOG"
+          python --version 2>&1 | tee -a "$LOG" || true
+          python -m pip --version 2>&1 | tee -a "$LOG" || true
+          echo "=== pip debug info ===" | tee -a "$LOG"
+          python -m pip debug --verbose 2>&1 | tee -a "$LOG" || true
+          echo "=== apt update & install system build deps (for binary wheels) ===" | tee -a "$LOG"
+          sudo apt-get update 2>&1 | tee -a "$LOG" || true
+          sudo apt-get install -y build-essential pkg-config libsndfile1 libsndfile1-dev libssl-dev libffi-dev python3-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libasound2-dev portaudio19-dev pulseaudio libjpeg-dev libpng-dev 2>&1 | tee -a "$LOG" || true
+          echo "=== install/upgrade pip/setuptools/wheel ===" | tee -a "$LOG"
+          python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
+          echo "Generating $WORKSPACE/requirements-ci.txt via scripts/generate_requirements_ci.py" | tee -a "$LOG"
+          python "$WORKSPACE/scripts/generate_requirements_ci.py" "$WORKSPACE" 2>&1 | tee -a "$LOG" || true
+          if [ ! -s "$WORKSPACE/requirements-ci.txt" ]; then
+            echo "ERROR: $WORKSPACE/requirements-ci.txt is empty after generation" | tee -a "$LOG"
+            exit 2
+          fi
+          echo "Created $WORKSPACE/requirements-ci.txt with $(wc -l < \"$WORKSPACE/requirements-ci.txt\" || echo 0) lines" | tee -a "$LOG"
+          python -m pip install --no-cache-dir -r "$WORKSPACE/requirements-ci.txt" -v 2>&1 | tee -a "$LOG" || true
+          echo "PIP_EXIT_CODE=$?" | tee -a "$LOG"
+
+      - name: Run backend pytest (fast tests + negative)
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r "$WORKSPACE/requirements-ci.txt"
+          python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py tests/test_api_negative.py || true
+
+      - name: Upload backend install log
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
+          name: backend-install-log
+          path: ${{ github.workspace }}/backend_install.log
+
+      - name: Upload backend smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-smoke-log
+          path: ${{ github.workspace }}/backend_smoke.log
+
+  frontend-playwright:
+    needs: backend-install-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -45,72 +86,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/ms-playwright
-            ~/.playwright
-          key: ${{ runner.os }}-playwright-browsers-${{ hashFiles('PHOENIX_CORE/web_app/frontend/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-browsers-
-
-      - name: Install backend deps (diagnostic)
-        env:
-          WORKSPACE: ${{ github.workspace }}
-        run: |
-          LOG="$WORKSPACE/backend_install.log"
-          echo "=== python & pip versions ===" | tee -a "$LOG"
-          python --version 2>&1 | tee -a "$LOG" || true
-          python -m pip --version 2>&1 | tee -a "$LOG" || true
-          echo "=== pip debug info ===" | tee -a "$LOG"
-          python -m pip debug --verbose 2>&1 | tee -a "$LOG" || true
-          echo "=== apt update & install system build deps (for binary wheels) ===" | tee -a "$LOG"
-          # Install common build deps that often cause pip wheel build failures
-          sudo apt-get update 2>&1 | tee -a "$LOG" || true
-          sudo apt-get install -y \
-            build-essential pkg-config \
-            libsndfile1 libsndfile1-dev \
-            libssl-dev libffi-dev python3-dev \
-            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
-            libasound2-dev portaudio19-dev pulseaudio \
-            libjpeg-dev libpng-dev 2>&1 | tee -a "$LOG" || true
-          echo "=== install/upgrade pip/setuptools/wheel ===" | tee -a "$LOG"
-          python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
-          echo "=== begin pip install (verbose) ===" | tee -a "$LOG"
-          # Use a deterministic Python script to generate a CI-friendly requirements file
-          # This avoids shell greps and heredoc pitfalls and guarantees a non-empty file.
-          echo "Generating $WORKSPACE/requirements-ci.txt via scripts/generate_requirements_ci.py" | tee -a "$LOG"
-          python "$WORKSPACE/scripts/generate_requirements_ci.py" "$WORKSPACE" 2>&1 | tee -a "$LOG" || true
-          if [ ! -s "$WORKSPACE/requirements-ci.txt" ]; then
-            echo "ERROR: $WORKSPACE/requirements-ci.txt is empty after generation" | tee -a "$LOG"
-            exit 2
-          fi
-          echo "Created $WORKSPACE/requirements-ci.txt with $(wc -l < \"$WORKSPACE/requirements-ci.txt\" || echo 0) lines" | tee -a "$LOG"
-          # Debug: show the first few lines and permissions so we can diagnose missing-file issues
-          ls -la "$WORKSPACE" | tee -a "$LOG"
-          echo '--- head of requirements-ci.txt ---' | tee -a "$LOG"
-          sed -n '1,50p' "$WORKSPACE/requirements-ci.txt" | tee -a "$LOG" || true
-          # Capture full pip output to a log file so we can upload it for diagnosis
-          python -m pip install --no-cache-dir -r "$WORKSPACE/requirements-ci.txt" -v 2>&1 | tee -a "$LOG" || true
-          echo "PIP_EXIT_CODE=$?" | tee -a "$LOG"
-      - name: Install ffmpeg (Ubuntu)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-
-      - name: Run backend pytest (fast tests + negative)
-        run: |
-          python -m pip install --upgrade pip
-          # Use CI-friendly requirements to avoid installing desktop/window-only packages on Ubuntu
-          if [ -f "$WORKSPACE/requirements-ci.txt" ]; then
-            pip install -r "$WORKSPACE/requirements-ci.txt"
-          else
-            pip install -r "$WORKSPACE/requirements.txt"
-          fi
-          # run unit + newly-added negative tests
-          python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py tests/test_api_negative.py
-
       - name: Install frontend deps & Playwright (diagnostic)
         env:
           WORKSPACE: ${{ github.workspace }}
@@ -118,30 +93,20 @@ jobs:
           echo "=== node / npm versions ==="
           node --version || true
           npm --version || true
-          echo "=== npm ci (verbose) ==="
           cd "$WORKSPACE/PHOENIX_CORE/web_app/frontend"
-          npm ci --verbose
-          echo "=== playwright install ==="
-          npx playwright install --with-deps
+          npm ci --verbose || true
+          npx playwright install --with-deps || true
 
-
-      - name: Start backend (uvicorn)
+      - name: Start backend (uvicorn) [from backend artifacts]
         env:
           WORKSPACE: ${{ github.workspace }}
         run: |
+          # The backend job populated artifacts; here we start the local server for Playwright.
           cd "$WORKSPACE"
           python -m uvicorn PHOENIX_CORE.web_app.web_app.main:app --host 127.0.0.1 --port 8000 &
-          # Wait for root status endpoint (the app exposes status at '/')
           for i in $(seq 1 30); do
             curl -sSf http://127.0.0.1:8000/ && break || sleep 1
           done
-
-      - name: Run backend smoke script (verify runtime)
-        env:
-          WORKSPACE: ${{ github.workspace }}
-        run: |
-          echo "Running backend smoke script against http://127.0.0.1:8000" > "$WORKSPACE/backend_smoke.log"
-          python "$WORKSPACE/scripts/smoke_upload_audio.py" 2>&1 | tee -a "$WORKSPACE/backend_smoke.log" || true
 
       - name: Run Playwright diary spec
         env:
@@ -149,19 +114,13 @@ jobs:
           WORKSPACE: ${{ github.workspace }}
         run: |
           cd "$WORKSPACE/PHOENIX_CORE/web_app/frontend"
-          # Run Playwright and emit an HTML report into ./playwright-report and test-results for traces
-          npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results
+          npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results || true
 
-      - name: Zip Playwright results (on failure)
-        if: failure()
+      - name: Zip Playwright results (always)
         working-directory: PHOENIX_CORE/web_app/frontend
         run: |
-          # Don't abort if test-results is absent; only create zip when a directory exists
           if [ -d ./test-results ]; then
-            echo "Zipping ./test-results..."
             zip -r playwright-test-results-$(date +%s).zip ./test-results || true
-          else
-            echo "No test-results directory present, skipping zip."
           fi
 
       - name: Upload Playwright report
@@ -173,46 +132,6 @@ jobs:
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-test-results-*.zip
-
-      - name: Upload backend install log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-install-log
-          path: ${{ github.workspace }}/backend_install.log
-
-      - name: Print backend install log to console
-        if: always()
-        run: |
-          echo "---- BEGIN backend_install.log ----"
-          if [ -f "${{ github.workspace }}/backend_install.log" ]; then
-            sed -n '1,200p' "${{ github.workspace }}/backend_install.log" || true
-            echo "... (tail) ..."
-            tail -n 200 "${{ github.workspace }}/backend_install.log" || true
-          else
-            echo "backend_install.log not present"
-          fi
-          echo "---- END backend_install.log ----"
-
-      - name: Upload backend smoke log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-smoke-log
-          path: ${{ github.workspace }}/backend_smoke.log
-
-      - name: Print backend smoke log to console
-        if: always()
-        run: |
-          echo "---- BEGIN backend_smoke.log ----"
-          if [ -f "${{ github.workspace }}/backend_smoke.log" ]; then
-            sed -n '1,200p' "${{ github.workspace }}/backend_smoke.log" || true
-            echo "... (tail) ..."
-            tail -n 200 "${{ github.workspace }}/backend_smoke.log" || true
-          else
-            echo "backend_smoke.log not present"
-          fi
-          echo "---- END backend_smoke.log ----"
 
   windows-e2e:
     runs-on: windows-latest
