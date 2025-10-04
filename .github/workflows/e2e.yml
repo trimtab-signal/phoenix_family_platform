@@ -18,21 +18,38 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '18'
+
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: PHOENIX_CORE/web_app/frontend/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('PHOENIX_CORE/web_app/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install backend deps
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run backend pytest (fast tests)
+      - name: Run backend pytest (fast tests + negative)
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py
+          # run unit + newly-added negative tests
+          python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py tests/test_api_negative.py
 
       - name: Install frontend deps & Playwright
         working-directory: PHOENIX_CORE/web_app/frontend
@@ -56,6 +73,15 @@ jobs:
           # Run Playwright and emit an HTML report into ./playwright-report and test-results for traces
           npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results
 
+      - name: Zip Playwright results
+        if: always()
+        working-directory: PHOENIX_CORE/web_app/frontend
+        run: |
+          set -e
+          if [ -d ./test-results ]; then
+            zip -r playwright-test-results-$(date +%s).zip ./test-results || true
+          fi
+
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,6 +90,7 @@ jobs:
           path: |
             PHOENIX_CORE/web_app/frontend/playwright-report
             PHOENIX_CORE/web_app/frontend/test-results
+            PHOENIX_CORE/web_app/frontend/playwright-test-results-*.zip
 
   windows-e2e:
     runs-on: windows-latest
