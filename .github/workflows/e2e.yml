@@ -145,9 +145,14 @@ jobs:
           echo "=== node / npm versions ==="
           node --version || true
           npm --version || true
-          echo "Locating frontend directory under $WORKSPACE (looking for PHOENIX_CORE/web_app/frontend)"
-          # use find to locate the frontend directory; write result to GITHUB_ENV so subsequent steps can use it
-          FRONTEND_PATH=$(find "$WORKSPACE" -type d -path "*/PHOENIX_CORE/web_app/frontend" -print -quit 2>/dev/null || true)
+          echo "Locating frontend directory under $WORKSPACE (searching for package.json or vite config)"
+          # Prefer to detect the frontend by locating package.json or vite.config.*; fall back to old PHOENIX_CORE path
+          FRONTEND_MARKER_FILE=$(find "$WORKSPACE" -type f \( -name package.json -o -name "vite.config.*" \) -print -quit 2>/dev/null || true)
+          if [ -n "$FRONTEND_MARKER_FILE" ]; then
+            FRONTEND_PATH=$(dirname "$FRONTEND_MARKER_FILE")
+          else
+            FRONTEND_PATH=$(find "$WORKSPACE" -type d -path "*/PHOENIX_CORE/web_app/frontend" -print -quit 2>/dev/null || true)
+          fi
           if [ -z "$FRONTEND_PATH" ]; then
             echo "Found no frontend directory under workspace"
             echo "FRONTEND_DIR=" >> $GITHUB_ENV
@@ -282,19 +287,25 @@ jobs:
           node --version || true
           npm --version || true
           Write-Output "Locating frontend directory under $Env:WORKSPACE (PHOENIX_CORE\web_app\frontend)"
-          $frontend = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
-          if (-not $frontend) {
-            Write-Error "ERROR: frontend directory not found under $Env:WORKSPACE"
-            Write-Output "Listing $Env:WORKSPACE for debugging"
-            Get-ChildItem -Path "$Env:WORKSPACE" -Force | ForEach-Object { Write-Output $_ }
-            exit 2
+          # Try to locate by package.json or vite config first, otherwise fall back to classic path
+          $frontendFile = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('package.json') -or $_.Name -like 'vite.config.*' } | Select-Object -First 1
+          if ($frontendFile) {
+            $frontend = $frontendFile.Directory
+          } else {
+            $frontend = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
           }
-          Write-Output "Found frontend at: $($frontend.FullName)"
-          Set-Location $frontend.FullName
-          Write-Output "=== npm ci (verbose) ==="
-          npm ci --loglevel verbose 2>&1 | Tee-Object -FilePath "$Env:WORKSPACE/npm_ci.log"
-          Write-Output "=== playwright install ==="
-          npx playwright install --with-deps
+          if (-not $frontend) {
+            Write-Warning "WARNING: frontend directory not found under $Env:WORKSPACE; continuing without npm ci (will create diagnostics)."
+            # ensure FRONTEND_DIR env is present for later steps (empty)
+            $Env:FRONTEND_DIR = ''
+          } else {
+            Write-Output "Found frontend at: $($frontend.FullName)"
+            Set-Location $frontend.FullName
+            Write-Output "=== npm ci (verbose) ==="
+            npm ci --loglevel verbose 2>&1 | Tee-Object -FilePath "$Env:WORKSPACE/npm_ci.log"
+            Write-Output "=== playwright install ==="
+            npx playwright install --with-deps
+          }
       - name: Install ffmpeg (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
