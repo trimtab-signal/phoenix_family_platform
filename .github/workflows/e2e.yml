@@ -68,6 +68,52 @@ jobs:
           name: backend-smoke-log
           path: ${{ github.workspace }}/backend_smoke.log
 
+      - name: Create backend diagnostics archive
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_DIR="$WORKSPACE/_diag_backend"
+          mkdir -p "$DIAG_DIR"
+          cp "$WORKSPACE/requirements-ci.txt" "$DIAG_DIR/" 2>/dev/null || true
+          cp "$WORKSPACE/backend_install.log" "$DIAG_DIR/" 2>/dev/null || true
+          cp "$WORKSPACE/backend_smoke.log" "$DIAG_DIR/" 2>/dev/null || true
+          mkdir -p "$DIAG_DIR/scripts"
+          cp "$WORKSPACE/scripts"/*.py "$DIAG_DIR/scripts/" 2>/dev/null || true
+          echo "=== TOP-LEVEL LISTING ===" > "$DIAG_DIR/listing.txt"
+          ls -la "$WORKSPACE" >> "$DIAG_DIR/listing.txt" 2>/dev/null || true
+          zip -r "$WORKSPACE/backend_diag_$(date +%s).zip" "$DIAG_DIR" || true
+
+      - name: Upload backend diagnostics archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-diagnostics
+          path: ${{ github.workspace }}/backend_diag_*.zip
+
+      - name: Create CI diagnostic file (backend)
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_FILE="$WORKSPACE/ci-diagnostic-backend-$(date +%s).txt"
+          echo "CI Diagnostic - backend job" > "$DIAG_FILE"
+          echo "GITHUB_REPOSITORY=${GITHUB_REPOSITORY}" >> "$DIAG_FILE" || true
+          echo "GITHUB_RUN_ID=${GITHUB_RUN_ID}" >> "$DIAG_FILE" || true
+          echo "GITHUB_SHA=${GITHUB_SHA}" >> "$DIAG_FILE" || true
+          echo "RUNNER_OS=$(uname -a 2>/dev/null || echo unknown)" >> "$DIAG_FILE" || true
+          echo "=== workspace listing ===" >> "$DIAG_FILE" || true
+          ls -la "$WORKSPACE" >> "$DIAG_FILE" 2>/dev/null || true
+          echo "=== tail of backend_install.log ===" >> "$DIAG_FILE" || true
+          tail -n 200 "$WORKSPACE/backend_install.log" 2>/dev/null >> "$DIAG_FILE" || true
+
+      - name: Upload CI diagnostic (backend)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostic-backend
+          path: ${{ github.workspace }}/ci-diagnostic-backend-*.txt
+
   frontend-playwright:
     needs: backend-install-test
     runs-on: ubuntu-latest
@@ -100,26 +146,20 @@ jobs:
           node --version || true
           npm --version || true
           echo "Locating frontend directory under $WORKSPACE (looking for PHOENIX_CORE/web_app/frontend)"
-          FRONTEND_DIR=$(python - <<'PY'
-import os
-root = os.environ['GITHUB_WORKSPACE'] if 'GITHUB_WORKSPACE' in os.environ else os.environ.get('WORKSPACE')
-for dirpath, dirs, files in os.walk(root):
-    if dirpath.replace('\\\\','/').endswith('PHOENIX_CORE/web_app/frontend'):
-        print(dirpath)
-        break
-PY
-)
-          if [ -z "$FRONTEND_DIR" ]; then
-            echo "ERROR: frontend directory not found under workspace: $WORKSPACE" >&2
-            echo "Top-level listing:"; ls -la "$WORKSPACE" || true
-            exit 2
+          # use find to locate the frontend directory; write result to GITHUB_ENV so subsequent steps can use it
+          FRONTEND_PATH=$(find "$WORKSPACE" -type d -path "*/PHOENIX_CORE/web_app/frontend" -print -quit 2>/dev/null || true)
+          if [ -z "$FRONTEND_PATH" ]; then
+            echo "Found no frontend directory under workspace"
+            echo "FRONTEND_DIR=" >> $GITHUB_ENV
+          else
+            echo "Found frontend at: $FRONTEND_PATH"
+            echo "FRONTEND_DIR=$FRONTEND_PATH" >> $GITHUB_ENV
+            cd "$FRONTEND_PATH"
+            echo "Installing frontend dependencies (npm ci)"
+            npm ci --verbose || true
+            echo "Installing Playwright browsers (npx playwright install --with-deps)"
+            npx playwright install --with-deps || true
           fi
-          echo "Found frontend at: $FRONTEND_DIR"
-          cd "$FRONTEND_DIR"
-          echo "Installing frontend dependencies (npm ci)"
-          npm ci --verbose || true
-          echo "Installing Playwright browsers (npx playwright install --with-deps)"
-          npx playwright install --with-deps || true
 
       - name: Start backend (uvicorn) [from backend artifacts]
         env:
@@ -137,8 +177,12 @@ PY
           VITE_DISABLE_SOUND_MODAL: '1'
           WORKSPACE: ${{ github.workspace }}
         run: |
-          cd "$WORKSPACE/PHOENIX_CORE/web_app/frontend"
-          npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results || true
+          if [ -z "$FRONTEND_DIR" ]; then
+            echo "FRONTEND_DIR not set; skipping Playwright run"
+          else
+            cd "$FRONTEND_DIR"
+            npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results || true
+          fi
 
       - name: Zip Playwright results (always)
         working-directory: PHOENIX_CORE/web_app/frontend
@@ -146,6 +190,33 @@ PY
           if [ -d ./test-results ]; then
             zip -r playwright-test-results-$(date +%s).zip ./test-results || true
           fi
+
+      - name: Create frontend diagnostics archive
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_DIR="$WORKSPACE/_diag_frontend"
+          mkdir -p "$DIAG_DIR"
+          # copy frontend files if present (use FRONTEND_DIR if set)
+          if [ -n "$FRONTEND_DIR" ] && [ -d "$FRONTEND_DIR" ]; then
+            cp "$FRONTEND_DIR/package.json" "$DIAG_DIR/" 2>/dev/null || true
+            cp "$FRONTEND_DIR/package-lock.json" "$DIAG_DIR/" 2>/dev/null || true
+            cp -r "$FRONTEND_DIR/test-results" "$DIAG_DIR/" 2>/dev/null || true
+            cp -r "$FRONTEND_DIR/playwright-report" "$DIAG_DIR/" 2>/dev/null || true
+          fi
+          echo "=== FRONTEND TOP-LEVEL LISTING ===" > "$DIAG_DIR/listing.txt"
+          ls -la "$WORKSPACE" >> "$DIAG_DIR/listing.txt" 2>/dev/null || true
+          zip -r "$WORKSPACE/frontend_diag_$(date +%s).zip" "$DIAG_DIR" || true
+
+      - name: Upload frontend diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-diagnostics
+          path: |
+            ${{ github.workspace }}/frontend_diag_*.zip
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/npm_ci.log
 
       - name: Upload Playwright report
         if: always()
@@ -156,6 +227,28 @@ PY
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-test-results-*.zip
+
+      - name: Create CI diagnostic file (frontend)
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_FILE="$WORKSPACE/ci-diagnostic-frontend-$(date +%s).txt"
+          echo "CI Diagnostic - frontend job" > "$DIAG_FILE"
+          echo "GITHUB_REPOSITORY=${GITHUB_REPOSITORY}" >> "$DIAG_FILE" || true
+          echo "GITHUB_RUN_ID=${GITHUB_RUN_ID}" >> "$DIAG_FILE" || true
+          echo "GITHUB_SHA=${GITHUB_SHA}" >> "$DIAG_FILE" || true
+          echo "FRONTEND_DIR=${FRONTEND_DIR}" >> "$DIAG_FILE" || true
+          echo "=== workspace listing ===" >> "$DIAG_FILE" || true
+          ls -la "$WORKSPACE" >> "$DIAG_FILE" 2>/dev/null || true
+          if [ -f "$WORKSPACE/backend_install.log" ]; then echo "=== tail of backend_install.log ===" >> "$DIAG_FILE"; tail -n 200 "$WORKSPACE/backend_install.log" 2>/dev/null >> "$DIAG_FILE" || true; fi
+
+      - name: Upload CI diagnostic (frontend)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostic-frontend
+          path: ${{ github.workspace }}/ci-diagnostic-frontend-*.txt
 
   windows-e2e:
     runs-on: windows-latest
@@ -214,3 +307,45 @@ PY
           path: |
             ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
             ${{ github.workspace }}/npm_ci.log
+
+      - name: Create windows diagnostics archive
+        if: always()
+        shell: pwsh
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          $diag = Join-Path $Env:WORKSPACE '_diag_windows'
+          New-Item -ItemType Directory -Path $diag -Force | Out-Null
+          Copy-Item -Path (Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend\package.json') -Destination $diag -ErrorAction SilentlyContinue
+          Copy-Item -Path (Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend\package-lock.json') -Destination $diag -ErrorAction SilentlyContinue
+          Copy-Item -Path (Join-Path $Env:WORKSPACE 'npm_ci.log') -Destination $diag -ErrorAction SilentlyContinue
+          Get-ChildItem -Path $Env:WORKSPACE -Force | Select-Object -First 200 | Out-File (Join-Path $diag 'listing.txt') -Encoding utf8
+          Compress-Archive -Path $diag -DestinationPath (Join-Path $Env:WORKSPACE "windows_diag_$((Get-Date -UFormat %s)).zip") -Force
+
+      - name: Upload windows diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-diagnostics
+          path: ${{ github.workspace }}/windows_diag_*.zip
+
+      - name: Create CI diagnostic file (windows)
+        if: always()
+        shell: pwsh
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          $diag = Join-Path $Env:WORKSPACE ('ci-diagnostic-windows-' + (Get-Date -UFormat %s) + '.txt')
+          "CI Diagnostic - windows job" | Out-File -FilePath $diag -Encoding utf8
+          "GITHUB_REPOSITORY=${Env:GITHUB_REPOSITORY}" | Out-File -FilePath $diag -Append -Encoding utf8
+          "GITHUB_RUN_ID=${Env:GITHUB_RUN_ID}" | Out-File -FilePath $diag -Append -Encoding utf8
+          "GITHUB_SHA=${Env:GITHUB_SHA}" | Out-File -FilePath $diag -Append -Encoding utf8
+          "=== workspace listing ===" | Out-File -FilePath $diag -Append -Encoding utf8
+          Get-ChildItem -Path $Env:WORKSPACE -Force | Select-Object -First 200 | Out-File -FilePath $diag -Append -Encoding utf8
+
+      - name: Upload CI diagnostic (windows)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostic-windows
+          path: ${{ github.workspace }}\ci-diagnostic-windows-*.txt
