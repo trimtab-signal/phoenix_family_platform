@@ -84,8 +84,9 @@ jobs:
           # Fallback: if the filtered requirements file is empty (some repos include desktop-only only deps),
           # create a minimal CI requirements file by removing the strict desktop packages but preserve others.
           if [ ! -s "$WORKSPACE/requirements-ci.txt" ]; then
-            echo "requirements-ci.txt is empty; regenerating fallback (exclude only the known desktop-only entries)" | tee -a "$LOG"
-            awk 'BEGIN{IGNORECASE=1} !/^(kivy|kivy-deps|kivy-garden|kivymd|pypiwin32|pywin32|tk|customtkinter|ttkthemes)/ {print}' "$WORKSPACE/requirements.txt" > "$WORKSPACE/requirements-ci.txt" || true
+            echo "requirements-ci.txt is empty; regenerating fallback using grep -iEv (case-insensitive)" | tee -a "$LOG"
+            # Use grep -iEv for case-insensitive exclusion; more portable than awk IGNORECASE on some runners
+            grep -iEv '^(kivy|kivy-deps|kivy-garden|kivymd|pypiwin32|pywin32|tk|customtkinter|ttkthemes)' "$WORKSPACE/requirements.txt" > "$WORKSPACE/requirements-ci.txt" || true
           fi
           echo "Created $WORKSPACE/requirements-ci.txt with $(wc -l < \"$WORKSPACE/requirements-ci.txt\" || echo 0) lines" | tee -a "$LOG"
           # Debug: show the first few lines and permissions so we can diagnose missing-file issues
