@@ -152,12 +152,38 @@ jobs:
           name: backend-install-log
           path: ${{ github.workspace }}/backend_install.log
 
+      - name: Print backend install log to console
+        if: always()
+        run: |
+          echo "---- BEGIN backend_install.log ----"
+          if [ -f "${{ github.workspace }}/backend_install.log" ]; then
+            sed -n '1,200p' "${{ github.workspace }}/backend_install.log" || true
+            echo "... (tail) ..."
+            tail -n 200 "${{ github.workspace }}/backend_install.log" || true
+          else
+            echo "backend_install.log not present"
+          fi
+          echo "---- END backend_install.log ----"
+
       - name: Upload backend smoke log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backend-smoke-log
           path: ${{ github.workspace }}/backend_smoke.log
+
+      - name: Print backend smoke log to console
+        if: always()
+        run: |
+          echo "---- BEGIN backend_smoke.log ----"
+          if [ -f "${{ github.workspace }}/backend_smoke.log" ]; then
+            sed -n '1,200p' "${{ github.workspace }}/backend_smoke.log" || true
+            echo "... (tail) ..."
+            tail -n 200 "${{ github.workspace }}/backend_smoke.log" || true
+          else
+            echo "backend_smoke.log not present"
+          fi
+          echo "---- END backend_smoke.log ----"
 
   windows-e2e:
     runs-on: windows-latest
