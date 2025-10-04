@@ -123,6 +123,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure frontend present in checkout (fallback)
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+            echo "Frontend directory missing in checkout; attempting to fetch from origin/main"
+            git fetch origin main --depth=1 || true
+            git checkout origin/main -- PHOENIX_CORE/web_app/frontend || true
+          else
+            echo "Frontend directory already present in checkout"
+          fi
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -292,12 +304,22 @@ jobs:
           if ($frontendFile) {
             $frontend = $frontendFile.Directory
           } else {
-            $frontend = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
+            $frontend = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
           }
           if (-not $frontend) {
-            Write-Warning "WARNING: frontend directory not found under $Env:WORKSPACE; continuing without npm ci (will create diagnostics)."
-            # ensure FRONTEND_DIR env is present for later steps (empty)
-            $Env:FRONTEND_DIR = ''
+            Write-Warning "WARNING: frontend directory not found under $Env:WORKSPACE; attempting to fetch from origin/main then continuing if still missing."
+            try {
+              git fetch origin main --depth=1
+              git checkout origin/main -- PHOENIX_CORE/web_app/frontend
+            } catch {
+              Write-Warning "git fallback fetch/checkout failed or frontend still missing"
+            }
+            # refresh detection after attempted fetch
+            $frontendFile = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('package.json') -or $_.Name -like 'vite.config.*' } | Select-Object -First 1
+            if ($frontendFile) { $frontend = $frontendFile.Directory }
+            if (-not $frontend) { $Env:FRONTEND_DIR = '' } 
+            else { Write-Output "Found frontend after git fallback at: $($frontend.FullName)" }
+            
           } else {
             Write-Output "Found frontend at: $($frontend.FullName)"
             Set-Location $frontend.FullName
