@@ -21,6 +21,28 @@ REPO_ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
 REQ_IN = REPO_ROOT / 'requirements.txt'
 REQ_OUT = REPO_ROOT / 'requirements-ci.txt'
 
+
+def find_requirements(start: Path) -> Path | None:
+    """Try to find requirements.txt by checking start, its parents, and a shallow search.
+
+    Returns the Path to the first requirements.txt found, or None.
+    """
+    p = start
+    for _ in range(6):
+        candidate = p / 'requirements.txt'
+        if candidate.exists():
+            return candidate
+        if p.parent == p:
+            break
+        p = p.parent
+    # Shallow search: look for requirements*.txt one level deep
+    for sub in start.iterdir():
+        if sub.is_dir():
+            candidate = sub / 'requirements.txt'
+            if candidate.exists():
+                return candidate
+    return None
+
 # Packages to always exclude from CI (desktop, GUI, platform-specific)
 EXCLUDE_PATTERNS = [
     'kivy', 'pywin32', 'pythonnet', 'tk', 'pygame', 'pyside', 'PyQt',
@@ -46,16 +68,18 @@ def should_exclude(line: str) -> bool:
 
 
 def main():
-    if not REQ_IN.exists():
-        print('requirements.txt not found at', REQ_IN)
-        return 2
+    req_src = REQ_IN if REQ_IN.exists() else find_requirements(REPO_ROOT)
     out_lines = []
-    with REQ_IN.open('r', encoding='utf-8', errors='replace') as f:
-        for l in f:
-            l2 = l.strip()
-            if should_exclude(l2):
-                continue
-            out_lines.append(l2)
+    if req_src and req_src.exists():
+        print('Using requirements source:', req_src)
+        with req_src.open('r', encoding='utf-8', errors='replace') as f:
+            for l in f:
+                l2 = l.strip()
+                if should_exclude(l2):
+                    continue
+                out_lines.append(l2)
+    else:
+        print('requirements.txt not found under', REPO_ROOT, '; will use fallback curated requirements')
 
     if not out_lines:
         print('Filtered requirements empty; writing fallback minimal requirements')
