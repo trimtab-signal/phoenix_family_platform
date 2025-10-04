@@ -1,5 +1,7 @@
 # phoenix_family_platform
 
+<!-- ci: diagnostic trigger 2025-10-04 -->
+
 ## Development & E2E
 
 Quick commands to run local smoke checks, E2E, and to open the PR for CI validation.
