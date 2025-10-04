@@ -39,6 +39,16 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.playwright
+          key: ${{ runner.os }}-playwright-browsers-${{ hashFiles('PHOENIX_CORE/web_app/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-browsers-
+
       - name: Install backend deps
         run: |
           python -m pip install --upgrade pip
@@ -78,8 +88,8 @@ jobs:
           # Run Playwright and emit an HTML report into ./playwright-report and test-results for traces
           npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results
 
-      - name: Zip Playwright results
-        if: always()
+      - name: Zip Playwright results (on failure)
+        if: failure()
         working-directory: PHOENIX_CORE/web_app/frontend
         run: |
           set -e
