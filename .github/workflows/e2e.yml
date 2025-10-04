@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Debug - list workspace after checkout
+        run: |
+          echo "Listing workspace root for debugging"
+          ls -la "${{ github.workspace }}"
+
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
@@ -63,12 +68,26 @@ jobs:
           echo "=== apt update & install system build deps (for binary wheels) ===" | tee -a "$LOG"
           # Install common build deps that often cause pip wheel build failures
           sudo apt-get update 2>&1 | tee -a "$LOG" || true
-          sudo apt-get install -y build-essential pkg-config libsndfile1 libsndfile1-dev libssl-dev libffi-dev python3-dev 2>&1 | tee -a "$LOG" || true
+          sudo apt-get install -y \
+            build-essential pkg-config \
+            libsndfile1 libsndfile1-dev \
+            libssl-dev libffi-dev python3-dev \
+            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
+            libasound2-dev portaudio19-dev pulseaudio \
+            libjpeg-dev libpng-dev 2>&1 | tee -a "$LOG" || true
           echo "=== install/upgrade pip/setuptools/wheel ===" | tee -a "$LOG"
           python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
           echo "=== begin pip install (verbose) ===" | tee -a "$LOG"
+          # Create a CI-friendly requirements file that excludes desktop/window-only packages
+          # and write it to the workspace root so it is visible to subsequent steps.
+          grep -vE "^(kivy|Kivy|kivy-deps|Kivy-Garden|kivymd|pypiwin32|pywin32|tk==|customtkinter|ttkthemes)" "$WORKSPACE/requirements.txt" > "$WORKSPACE/requirements-ci.txt" || true
+          echo "Created $WORKSPACE/requirements-ci.txt with $(wc -l < \"$WORKSPACE/requirements-ci.txt\" || echo 0) lines" | tee -a "$LOG"
+          # Debug: show the first few lines and permissions so we can diagnose missing-file issues
+          ls -la "$WORKSPACE" | tee -a "$LOG"
+          echo '--- head of requirements-ci.txt ---' | tee -a "$LOG"
+          sed -n '1,50p' "$WORKSPACE/requirements-ci.txt" | tee -a "$LOG" || true
           # Capture full pip output to a log file so we can upload it for diagnosis
-          python -m pip install --no-cache-dir -r requirements.txt -v 2>&1 | tee -a "$LOG" || true
+          python -m pip install --no-cache-dir -r "$WORKSPACE/requirements-ci.txt" -v 2>&1 | tee -a "$LOG" || true
           echo "PIP_EXIT_CODE=$?" | tee -a "$LOG"
       - name: Install ffmpeg (Ubuntu)
         if: runner.os == 'Linux'
@@ -78,7 +97,12 @@ jobs:
       - name: Run backend pytest (fast tests + negative)
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          # Use CI-friendly requirements to avoid installing desktop/window-only packages on Ubuntu
+          if [ -f "$WORKSPACE/requirements-ci.txt" ]; then
+            pip install -r "$WORKSPACE/requirements-ci.txt"
+          else
+            pip install -r "$WORKSPACE/requirements.txt"
+          fi
           # run unit + newly-added negative tests
           python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py tests/test_api_negative.py
 
