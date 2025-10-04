@@ -131,6 +131,25 @@ jobs:
             echo "Frontend directory missing in checkout; attempting to fetch from origin/main"
             git fetch origin main --depth=1 || true
             git checkout origin/main -- PHOENIX_CORE/web_app/frontend || true
+            # If checkout didn't bring the frontend, try archive-download fallback
+            if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+              echo "Git checkout fallback did not provide frontend; attempting zip archive fallback"
+              ARCHIVE="$GITHUB_WORKSPACE/repo_${GITHUB_SHA}.zip"
+              API_URL="https://api.github.com/repos/${GITHUB_REPOSITORY}/zipball/${GITHUB_SHA}"
+              echo "Downloading $API_URL to $ARCHIVE"
+              curl -sSL -H "Authorization: token $GITHUB_TOKEN" -o "$ARCHIVE" "$API_URL" || true
+              mkdir -p "$GITHUB_WORKSPACE/repo_tmp"
+              unzip -q "$ARCHIVE" -d "$GITHUB_WORKSPACE/repo_tmp" || true
+              FRONTEND_SRC=$(find "$GITHUB_WORKSPACE/repo_tmp" -type d -path "*/PHOENIX_CORE/web_app/frontend" -print -quit 2>/dev/null || true)
+              if [ -n "$FRONTEND_SRC" ]; then
+                echo "Found frontend inside archive at: $FRONTEND_SRC"
+                mkdir -p "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app"
+                mv "$FRONTEND_SRC" "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend" || true
+              else
+                echo "Archive fallback did not contain frontend"
+              fi
+              rm -rf "$GITHUB_WORKSPACE/repo_tmp" "$ARCHIVE" || true
+            fi
           else
             echo "Frontend directory already present in checkout"
           fi
@@ -317,7 +336,31 @@ jobs:
             # refresh detection after attempted fetch
             $frontendFile = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('package.json') -or $_.Name -like 'vite.config.*' } | Select-Object -First 1
             if ($frontendFile) { $frontend = $frontendFile.Directory }
-            if (-not $frontend) { $Env:FRONTEND_DIR = '' } 
+            if (-not $frontend) {
+              # Attempt archive-download fallback via GitHub API zipball
+              Write-Output "Attempting archive-download fallback to retrieve frontend"
+              $archive = Join-Path $Env:WORKSPACE ("repo_$($Env:GITHUB_SHA).zip")
+              $apiUrl = "https://api.github.com/repos/$($Env:GITHUB_REPOSITORY)/zipball/$($Env:GITHUB_SHA)"
+              try {
+                Invoke-RestMethod -Uri $apiUrl -Headers @{ Authorization = "token $($Env:GITHUB_TOKEN)" } -OutFile $archive -UseBasicParsing -ErrorAction Stop
+                $tmp = Join-Path $Env:WORKSPACE 'repo_tmp'
+                Expand-Archive -Path $archive -DestinationPath $tmp -Force
+                $frontend = Get-ChildItem -Path $tmp -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
+                if ($frontend) {
+                  Write-Output "Found frontend inside archive at: $($frontend.FullName)"
+                  $dest = Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend'
+                  New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+                  Copy-Item -Path $frontend.FullName -Destination $dest -Recurse -Force
+                } else {
+                  Write-Warning "Archive fallback did not contain frontend"
+                }
+              } catch {
+                Write-Warning "Archive-download fallback failed: $($_.Exception.Message)"
+              } finally {
+                if (Test-Path $archive) { Remove-Item -Path $archive -Force -ErrorAction SilentlyContinue }
+                if (Test-Path (Join-Path $Env:WORKSPACE 'repo_tmp')) { Remove-Item -Path (Join-Path $Env:WORKSPACE 'repo_tmp') -Recurse -Force -ErrorAction SilentlyContinue }
+              }
+              if (-not $frontend) { $Env:FRONTEND_DIR = '' }
             else { Write-Output "Found frontend after git fallback at: $($frontend.FullName)" }
             
           } else {
