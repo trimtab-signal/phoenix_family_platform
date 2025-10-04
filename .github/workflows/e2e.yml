@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -72,6 +74,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -89,12 +93,22 @@ jobs:
       - name: Install frontend deps & Playwright (diagnostic)
         env:
           WORKSPACE: ${{ github.workspace }}
+        working-directory: PHOENIX_CORE/web_app/frontend
         run: |
+          echo "=== $WORKSPACE contents (top-level) ==="
+          ls -la "$WORKSPACE" || true
           echo "=== node / npm versions ==="
           node --version || true
           npm --version || true
-          cd "$WORKSPACE/PHOENIX_CORE/web_app/frontend"
+          if [ ! -d "$WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+            echo "ERROR: frontend directory not found: $WORKSPACE/PHOENIX_CORE/web_app/frontend" >&2
+            echo "Listing $WORKSPACE for debugging:" || true
+            ls -la "$WORKSPACE" || true
+            exit 2
+          fi
+          echo "Installing frontend dependencies (npm ci)"
           npm ci --verbose || true
+          echo "Installing Playwright browsers (npx playwright install --with-deps)"
           npx playwright install --with-deps || true
 
       - name: Start backend (uvicorn) [from backend artifacts]
@@ -139,7 +153,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -148,12 +162,20 @@ jobs:
         shell: pwsh
         env:
           WORKSPACE: ${{ github.workspace }}
+        working-directory: PHOENIX_CORE/web_app/frontend
         run: |
+          Write-Output "=== $Env:WORKSPACE contents (top-level) ==="
+          Get-ChildItem -Path "$Env:WORKSPACE" -Force | Select-Object -First 200 | ForEach-Object { Write-Output $_ }
           Write-Output "=== node / npm versions ==="
           node --version || true
           npm --version || true
+          if (-Not (Test-Path "$Env:WORKSPACE/PHOENIX_CORE/web_app/frontend")) {
+            Write-Error "ERROR: frontend directory not found: $Env:WORKSPACE/PHOENIX_CORE/web_app/frontend"
+            Write-Output "Listing $Env:WORKSPACE for debugging"
+            Get-ChildItem -Path "$Env:WORKSPACE" -Force | ForEach-Object { Write-Output $_ }
+            exit 2
+          }
           Write-Output "=== npm ci (verbose) ==="
-          Set-Location "$Env:WORKSPACE/PHOENIX_CORE/web_app/frontend"
           npm ci --loglevel verbose 2>&1 | Tee-Object -FilePath "$Env:WORKSPACE/npm_ci.log"
           Write-Output "=== playwright install ==="
           npx playwright install --with-deps
