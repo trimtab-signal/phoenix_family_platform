@@ -1,0 +1,91 @@
+﻿2025-10-05T21:52:58.5261647Z ##[group]Run actions/checkout@v4
+2025-10-05T21:52:58.5262580Z with:
+2025-10-05T21:52:58.5263046Z   fetch-depth: 0
+2025-10-05T21:52:58.5263552Z   repository: classicwilly/phoenix_family_platform
+2025-10-05T21:52:58.5264391Z   token: ***
+2025-10-05T21:52:58.5264805Z   ssh-strict: true
+2025-10-05T21:52:58.5265219Z   ssh-user: git
+2025-10-05T21:52:58.5265641Z   persist-credentials: true
+2025-10-05T21:52:58.5266105Z   clean: true
+2025-10-05T21:52:58.5266542Z   sparse-checkout-cone-mode: true
+2025-10-05T21:52:58.5267059Z   fetch-tags: false
+2025-10-05T21:52:58.5267551Z   show-progress: true
+2025-10-05T21:52:58.5267967Z   lfs: false
+2025-10-05T21:52:58.5268368Z   submodules: false
+2025-10-05T21:52:58.5268803Z   set-safe-directory: true
+2025-10-05T21:52:58.5269502Z ##[endgroup]
+2025-10-05T21:52:58.6332273Z Syncing repository: classicwilly/phoenix_family_platform
+2025-10-05T21:52:58.6334457Z ##[group]Getting Git version info
+2025-10-05T21:52:58.6335439Z Working directory is '/home/runner/work/phoenix_family_platform/phoenix_family_platform'
+2025-10-05T21:52:58.6336864Z [command]/usr/bin/git version
+2025-10-05T21:52:58.6437229Z git version 2.51.0
+2025-10-05T21:52:58.6464233Z ##[endgroup]
+2025-10-05T21:52:58.6478577Z Temporarily overriding HOME='/home/runner/work/_temp/83c6025e-129b-42e7-b247-25a930daaf51' before making global git config changes
+2025-10-05T21:52:58.6480326Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-05T21:52:58.6484239Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/phoenix_family_platform/phoenix_family_platform
+2025-10-05T21:52:58.6521398Z Deleting the contents of '/home/runner/work/phoenix_family_platform/phoenix_family_platform'
+2025-10-05T21:52:58.6524647Z ##[group]Initializing the repository
+2025-10-05T21:52:58.6528569Z [command]/usr/bin/git init /home/runner/work/phoenix_family_platform/phoenix_family_platform
+2025-10-05T21:52:58.6620982Z hint: Using 'master' as the name for the initial branch. This default branch name
+2025-10-05T21:52:58.6622206Z hint: is subject to change. To configure the initial branch name to use in all
+2025-10-05T21:52:58.6623649Z hint: of your new repositories, which will suppress this warning, call:
+2025-10-05T21:52:58.6624396Z hint:
+2025-10-05T21:52:58.6624945Z hint: 	git config --global init.defaultBranch <name>
+2025-10-05T21:52:58.6626138Z hint:
+2025-10-05T21:52:58.6626992Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2025-10-05T21:52:58.6628026Z hint: 'development'. The just-created branch can be renamed via this command:
+2025-10-05T21:52:58.6628805Z hint:
+2025-10-05T21:52:58.6629245Z hint: 	git branch -m <name>
+2025-10-05T21:52:58.6629853Z hint:
+2025-10-05T21:52:58.6630811Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2025-10-05T21:52:58.6632536Z Initialized empty Git repository in /home/runner/work/phoenix_family_platform/phoenix_family_platform/.git/
+2025-10-05T21:52:58.6638413Z [command]/usr/bin/git remote add origin https://github.com/classicwilly/phoenix_family_platform
+2025-10-05T21:52:58.6677794Z ##[endgroup]
+2025-10-05T21:52:58.6679236Z ##[group]Disabling automatic garbage collection
+2025-10-05T21:52:58.6682873Z [command]/usr/bin/git config --local gc.auto 0
+2025-10-05T21:52:58.6712001Z ##[endgroup]
+2025-10-05T21:52:58.6713466Z ##[group]Setting up auth
+2025-10-05T21:52:58.6719651Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-05T21:52:58.6750457Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-05T21:52:58.7106090Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2025-10-05T21:52:58.7137043Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2025-10-05T21:52:58.7361050Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2025-10-05T21:52:58.7405275Z ##[endgroup]
+2025-10-05T21:52:58.7406719Z ##[group]Fetching the repository
+2025-10-05T21:52:58.7416086Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +479a9caddca644216f3f7dc469c39e036204e033:refs/remotes/pull/2/merge
+2025-10-05T21:52:59.4101235Z From https://github.com/classicwilly/phoenix_family_platform
+2025-10-05T21:52:59.4103139Z  * [new branch]      e2e-ci-artifacts                         -> origin/e2e-ci-artifacts
+2025-10-05T21:52:59.4104583Z  * [new branch]      e2e-ci-artifacts-ready                   -> origin/e2e-ci-artifacts-ready
+2025-10-05T21:52:59.4106231Z  * [new branch]      e2e-frontend-trimmed-clean               -> origin/e2e-frontend-trimmed-clean
+2025-10-05T21:52:59.4108046Z  * [new branch]      e2e-frontend-trimmed-lean                -> origin/e2e-frontend-trimmed-lean
+2025-10-05T21:52:59.4110414Z  * [new branch]      e2e-frontend-trimmed-lean-on-main        -> origin/e2e-frontend-trimmed-lean-on-main
+2025-10-05T21:52:59.4112244Z  * [new branch]      main                                     -> origin/main
+2025-10-05T21:52:59.4113745Z  * [new ref]         479a9caddca644216f3f7dc469c39e036204e033 -> pull/2/merge
+2025-10-05T21:52:59.4143318Z ##[endgroup]
+2025-10-05T21:52:59.4144728Z ##[group]Determining the checkout info
+2025-10-05T21:52:59.4146197Z ##[endgroup]
+2025-10-05T21:52:59.4149720Z [command]/usr/bin/git sparse-checkout disable
+2025-10-05T21:52:59.4192415Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2025-10-05T21:52:59.4220635Z ##[group]Checking out the ref
+2025-10-05T21:52:59.4223951Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2/merge
+2025-10-05T21:52:59.4333504Z Note: switching to 'refs/remotes/pull/2/merge'.
+2025-10-05T21:52:59.4334659Z 
+2025-10-05T21:52:59.4335462Z You are in 'detached HEAD' state. You can look around, make experimental
+2025-10-05T21:52:59.4338460Z changes and commit them, and you can discard any commits you make in this
+2025-10-05T21:52:59.4341634Z state without impacting any branches by switching back to a branch.
+2025-10-05T21:52:59.4343581Z 
+2025-10-05T21:52:59.4344840Z If you want to create a new branch to retain commits you create, you may
+2025-10-05T21:52:59.4347861Z do so (now or later) by using -c with the switch command. Example:
+2025-10-05T21:52:59.4349667Z 
+2025-10-05T21:52:59.4350564Z   git switch -c <new-branch-name>
+2025-10-05T21:52:59.4351764Z 
+2025-10-05T21:52:59.4352451Z Or undo this operation with:
+2025-10-05T21:52:59.4353545Z 
+2025-10-05T21:52:59.4354183Z   git switch -
+2025-10-05T21:52:59.4354916Z 
+2025-10-05T21:52:59.4355900Z Turn off this advice by setting config variable advice.detachedHead to false
+2025-10-05T21:52:59.4357387Z 
+2025-10-05T21:52:59.4359064Z HEAD is now at 479a9ca Merge 7b74d6147892d61be46d5baebdbcb1da16049fa0 into eb44bf6dbe12a7c5506da2009d3d949ddd696218
+2025-10-05T21:52:59.4365052Z ##[endgroup]
+2025-10-05T21:52:59.4382821Z [command]/usr/bin/git log -1 --format=%H
+2025-10-05T21:52:59.4405376Z 479a9caddca644216f3f7dc469c39e036204e033

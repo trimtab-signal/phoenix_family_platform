@@ -1,0 +1,27 @@
+﻿2025-10-05T21:53:19.0105771Z ##[group]Run npm run build --if-present
+2025-10-05T21:53:19.0106345Z [36;1mnpm run build --if-present[0m
+2025-10-05T21:53:19.0149943Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:53:19.0150485Z env:
+2025-10-05T21:53:19.0150768Z   BUILD_SOURCEMAP: 1
+2025-10-05T21:53:19.0151077Z ##[endgroup]
+2025-10-05T21:53:19.1377989Z 
+2025-10-05T21:53:19.1378684Z > family-emotional-intelligence@1.0.0 build
+2025-10-05T21:53:19.1379222Z > vite build
+2025-10-05T21:53:19.1379407Z 
+2025-10-05T21:53:19.3499578Z [36mvite v7.1.9 [32mbuilding for production...[36m[39m
+2025-10-05T21:53:19.4031863Z transforming...
+2025-10-05T21:53:29.2268582Z [32m✓[39m 11824 modules transformed.
+2025-10-05T21:53:29.6868521Z rendering chunks...
+2025-10-05T21:53:30.0971720Z computing gzip size...
+2025-10-05T21:53:30.1314564Z [2mdist/[22m[32mindex.html                              [39m[1m[2m  1.10 kB[22m[1m[22m[2m │ gzip:  0.47 kB[22m
+2025-10-05T21:53:30.1315922Z [2mdist/[22m[2massets/[22m[35mindex-BbAT-mf6.css               [39m[1m[2m  1.22 kB[22m[1m[22m[2m │ gzip:  0.57 kB[22m
+2025-10-05T21:53:30.1317607Z [2mdist/[22m[2massets/[22m[36mMainContent-BwC8c7mq.js          [39m[1m[2m  4.24 kB[22m[1m[22m[2m │ gzip:  1.58 kB[22m[2m │ map:    11.58 kB[22m
+2025-10-05T21:53:30.1319925Z [2mdist/[22m[2massets/[22m[36mSimpleAuthComponent-BSj1k7fD.js  [39m[1m[2m  5.11 kB[22m[1m[22m[2m │ gzip:  2.04 kB[22m[2m │ map:    16.09 kB[22m
+2025-10-05T21:53:30.1322235Z [2mdist/[22m[2massets/[22m[36mvendor_tanstack-DoEtvFeI.js      [39m[1m[2m 32.31 kB[22m[1m[22m[2m │ gzip:  9.47 kB[22m[2m │ map:   130.14 kB[22m
+2025-10-05T21:53:30.1324026Z [2mdist/[22m[2massets/[22m[36mvendor_axios-ngrFHoWO.js         [39m[1m[2m 36.06 kB[22m[1m[22m[2m │ gzip: 14.60 kB[22m[2m │ map:   170.95 kB[22m
+2025-10-05T21:53:30.1325877Z [2mdist/[22m[2massets/[22m[36mindex-CIJyEnBs.js                [39m[1m[2m 44.64 kB[22m[1m[22m[2m │ gzip: 14.70 kB[22m[2m │ map:   148.75 kB[22m
+2025-10-05T21:53:30.1327602Z [2mdist/[22m[2massets/[22m[36mvendor_misc-CcmIX7B0.js          [39m[1m[2m 54.01 kB[22m[1m[22m[2m │ gzip: 21.66 kB[22m[2m │ map:   441.73 kB[22m
+2025-10-05T21:53:30.1328855Z [2mdist/[22m[2massets/[22m[36menhanced_main-B069ajn1.js        [39m[1m[2m133.99 kB[22m[1m[22m[2m │ gzip: 32.03 kB[22m[2m │ map:   521.07 kB[22m
+2025-10-05T21:53:30.1329940Z [2mdist/[22m[2massets/[22m[36mvendor_react-Cg6_8P-s.js         [39m[1m[2m216.06 kB[22m[1m[22m[2m │ gzip: 68.08 kB[22m[2m │ map: 1,120.10 kB[22m
+2025-10-05T21:53:30.1331349Z [2mdist/[22m[2massets/[22m[36mvendor_mui-DgiMV6YE.js           [39m[1m[2m339.21 kB[22m[1m[22m[2m │ gzip: 98.96 kB[22m[2m │ map: 1,727.43 kB[22m
+2025-10-05T21:53:30.1332017Z [32m✓ built in 10.76s[39m

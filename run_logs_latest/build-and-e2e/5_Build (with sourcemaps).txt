@@ -1,0 +1,22 @@
+﻿2025-10-05T21:51:07.0422694Z ##[group]Run npm run build --if-present
+2025-10-05T21:51:07.0423061Z [36;1mnpm run build --if-present[0m
+2025-10-05T21:51:07.0456624Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:51:07.0456875Z env:
+2025-10-05T21:51:07.0457051Z   BUILD_SOURCEMAP: 1
+2025-10-05T21:51:07.0457246Z ##[endgroup]
+2025-10-05T21:51:07.1556082Z 
+2025-10-05T21:51:07.1556875Z > family-emotional-intelligence@1.0.0 build
+2025-10-05T21:51:07.1557328Z > vite build
+2025-10-05T21:51:07.1557470Z 
+2025-10-05T21:51:07.3717962Z [36mvite v7.1.9 [32mbuilding for production...[36m[39m
+2025-10-05T21:51:07.4213375Z [32m✓[39m 0 modules transformed.
+2025-10-05T21:51:07.4249102Z [31m✗[39m Build failed in 29ms
+2025-10-05T21:51:07.4250137Z [31merror during build:
+2025-10-05T21:51:07.4252177Z [31m[vite:build-html] Failed to resolve /src/main.tsx from /home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/index.html[31m
+2025-10-05T21:51:07.4254449Z file: [36m/home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/index.html[31m
+2025-10-05T21:51:07.4255880Z     at file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:26596:64
+2025-10-05T21:51:07.4257246Z     at async Promise.all (index 0)
+2025-10-05T21:51:07.4258276Z     at async Object.handler (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:26695:5)
+2025-10-05T21:51:07.4259991Z     at async transform (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/node-entry.js:21139:16)
+2025-10-05T21:51:07.4261644Z     at async ModuleLoader.addModuleSource (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/node-entry.js:21352:36)[39m
+2025-10-05T21:51:07.4387109Z ##[error]Process completed with exit code 1.

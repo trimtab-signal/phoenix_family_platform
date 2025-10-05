@@ -73,6 +73,15 @@ export default function AssistantWidget() {
         setMessages(data || []);
       } catch (e) {
         // log errors so Playwright captures them
+      const compact = useAppStore((state) => state.compact);
+      const dense = useAppStore((state) => state.dense);
+      const isDense = compact || dense;
+      const theme = useTheme();
+      const [aiHealth, setAiHealth] = useState<{
+        available: boolean;
+        reason: string;
+      } | null>(null);
+
         try {
           console.error('[AssistantWidget] getRecent() failed', e);
         } catch (err) {}

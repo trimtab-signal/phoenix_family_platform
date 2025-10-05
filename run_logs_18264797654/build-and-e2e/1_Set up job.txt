@@ -1,0 +1,31 @@
+﻿2025-10-05T21:42:09.2763649Z Current runner version: '2.328.0'
+2025-10-05T21:42:09.2793428Z ##[group]Runner Image Provisioner
+2025-10-05T21:42:09.2794403Z Hosted Compute Agent
+2025-10-05T21:42:09.2794887Z Version: 20250912.392
+2025-10-05T21:42:09.2795484Z Commit: d921fda672a98b64f4f82364647e2f10b2267d0b
+2025-10-05T21:42:09.2796136Z Build Date: 2025-09-12T15:23:14Z
+2025-10-05T21:42:09.2796722Z ##[endgroup]
+2025-10-05T21:42:09.2797220Z ##[group]Operating System
+2025-10-05T21:42:09.2797777Z Ubuntu
+2025-10-05T21:42:09.2798219Z 24.04.3
+2025-10-05T21:42:09.2798655Z LTS
+2025-10-05T21:42:09.2799096Z ##[endgroup]
+2025-10-05T21:42:09.2799543Z ##[group]Runner Image
+2025-10-05T21:42:09.2800087Z Image: ubuntu-24.04
+2025-10-05T21:42:09.2800514Z Version: 20250929.60.1
+2025-10-05T21:42:09.2801636Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20250929.60/images/ubuntu/Ubuntu2404-Readme.md
+2025-10-05T21:42:09.2802874Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20250929.60
+2025-10-05T21:42:09.2804063Z ##[endgroup]
+2025-10-05T21:42:09.2805131Z ##[group]GITHUB_TOKEN Permissions
+2025-10-05T21:42:09.2807824Z Contents: read
+2025-10-05T21:42:09.2808365Z Metadata: read
+2025-10-05T21:42:09.2808816Z Packages: read
+2025-10-05T21:42:09.2809325Z ##[endgroup]
+2025-10-05T21:42:09.2812272Z Secret source: Actions
+2025-10-05T21:42:09.2813229Z Prepare workflow directory
+2025-10-05T21:42:09.3158698Z Prepare all required actions
+2025-10-05T21:42:09.3200334Z Getting action download info
+2025-10-05T21:42:09.7156348Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+2025-10-05T21:42:09.8919915Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2025-10-05T21:42:10.0083871Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2025-10-05T21:42:10.1777726Z Complete job name: build-and-e2e

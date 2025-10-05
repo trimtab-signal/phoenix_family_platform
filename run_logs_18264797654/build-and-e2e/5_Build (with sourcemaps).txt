@@ -1,0 +1,25 @@
+﻿2025-10-05T21:42:33.3154905Z ##[group]Run npm run build --if-present
+2025-10-05T21:42:33.3155295Z [36;1mnpm run build --if-present[0m
+2025-10-05T21:42:33.3179125Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:42:33.3179386Z env:
+2025-10-05T21:42:33.3179560Z   BUILD_SOURCEMAP: 1
+2025-10-05T21:42:33.3179793Z ##[endgroup]
+2025-10-05T21:42:33.4492015Z 
+2025-10-05T21:42:33.4492783Z > family-emotional-intelligence@1.0.0 build
+2025-10-05T21:42:33.4493857Z > vite build
+2025-10-05T21:42:33.4494002Z 
+2025-10-05T21:42:33.4938169Z [33mYou are using Node.js 18.20.8. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version.[39m
+2025-10-05T21:42:33.6437025Z [31mfailed to load config from /home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/vite.config.ts[39m
+2025-10-05T21:42:33.6438337Z [31merror during build:
+2025-10-05T21:42:33.6440328Z Error [ERR_REQUIRE_ESM]: require() of ES Module /home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/index.js from /home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/vite.config.ts not supported.
+2025-10-05T21:42:33.6443721Z Instead change the require of index.js in /home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/vite.config.ts to a dynamic import() which is available in all CommonJS modules.
+2025-10-05T21:42:33.6445915Z     at _require.extensions.<computed> [as .js] (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:36276:9)
+2025-10-05T21:42:33.6447815Z     at Object.<anonymous> (/home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/vite.config.ts:36:19)
+2025-10-05T21:42:33.6449565Z     at _require.extensions.<computed> [as .js] (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:36275:44)
+2025-10-05T21:42:33.6451645Z     at loadConfigFromBundledFile (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:36279:15)
+2025-10-05T21:42:33.6453097Z     at async bundleAndLoadConfigFile (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:36151:17)
+2025-10-05T21:42:33.6454362Z     at async loadConfigFromFile (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:36118:42)
+2025-10-05T21:42:33.6455576Z     at async resolveConfig (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:35767:22)
+2025-10-05T21:42:33.6456765Z     at async createBuilder (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/chunks/dep-Chhhsdoe.js:34230:19)
+2025-10-05T21:42:33.6458102Z     at async CAC.<anonymous> (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/vite/dist/node/cli.js:641:10)[39m
+2025-10-05T21:42:33.6553612Z ##[error]Process completed with exit code 1.

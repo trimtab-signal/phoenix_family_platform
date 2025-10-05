@@ -1,0 +1,215 @@
+﻿2025-10-05T21:47:00.2723705Z Current runner version: '2.328.0'
+2025-10-05T21:47:00.2746624Z ##[group]Runner Image Provisioner
+2025-10-05T21:47:00.2747457Z Hosted Compute Agent
+2025-10-05T21:47:00.2748019Z Version: 20250912.392
+2025-10-05T21:47:00.2748574Z Commit: d921fda672a98b64f4f82364647e2f10b2267d0b
+2025-10-05T21:47:00.2749631Z Build Date: 2025-09-12T15:23:14Z
+2025-10-05T21:47:00.2750206Z ##[endgroup]
+2025-10-05T21:47:00.2750766Z ##[group]Operating System
+2025-10-05T21:47:00.2751377Z Ubuntu
+2025-10-05T21:47:00.2751821Z 24.04.3
+2025-10-05T21:47:00.2752282Z LTS
+2025-10-05T21:47:00.2752734Z ##[endgroup]
+2025-10-05T21:47:00.2753236Z ##[group]Runner Image
+2025-10-05T21:47:00.2753779Z Image: ubuntu-24.04
+2025-10-05T21:47:00.2754315Z Version: 20250929.60.1
+2025-10-05T21:47:00.2755310Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20250929.60/images/ubuntu/Ubuntu2404-Readme.md
+2025-10-05T21:47:00.2756875Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20250929.60
+2025-10-05T21:47:00.2757903Z ##[endgroup]
+2025-10-05T21:47:00.2759185Z ##[group]GITHUB_TOKEN Permissions
+2025-10-05T21:47:00.2761677Z Contents: read
+2025-10-05T21:47:00.2762196Z Metadata: read
+2025-10-05T21:47:00.2762685Z Packages: read
+2025-10-05T21:47:00.2763270Z ##[endgroup]
+2025-10-05T21:47:00.2765598Z Secret source: Actions
+2025-10-05T21:47:00.2766545Z Prepare workflow directory
+2025-10-05T21:47:00.3203112Z Prepare all required actions
+2025-10-05T21:47:00.3257824Z Getting action download info
+2025-10-05T21:47:00.6773157Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+2025-10-05T21:47:00.8674438Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2025-10-05T21:47:01.0054789Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2025-10-05T21:47:01.2604008Z Complete job name: build-and-e2e
+2025-10-05T21:47:01.3319917Z ##[group]Run actions/checkout@v4
+2025-10-05T21:47:01.3320860Z with:
+2025-10-05T21:47:01.3321300Z   fetch-depth: 0
+2025-10-05T21:47:01.3321858Z   repository: classicwilly/phoenix_family_platform
+2025-10-05T21:47:01.3322642Z   token: ***
+2025-10-05T21:47:01.3323058Z   ssh-strict: true
+2025-10-05T21:47:01.3323489Z   ssh-user: git
+2025-10-05T21:47:01.3323927Z   persist-credentials: true
+2025-10-05T21:47:01.3324405Z   clean: true
+2025-10-05T21:47:01.3324841Z   sparse-checkout-cone-mode: true
+2025-10-05T21:47:01.3325373Z   fetch-tags: false
+2025-10-05T21:47:01.3325834Z   show-progress: true
+2025-10-05T21:47:01.3326266Z   lfs: false
+2025-10-05T21:47:01.3326672Z   submodules: false
+2025-10-05T21:47:01.3327108Z   set-safe-directory: true
+2025-10-05T21:47:01.3327824Z ##[endgroup]
+2025-10-05T21:47:01.4401258Z Syncing repository: classicwilly/phoenix_family_platform
+2025-10-05T21:47:01.4403171Z ##[group]Getting Git version info
+2025-10-05T21:47:01.4404188Z Working directory is '/home/runner/work/phoenix_family_platform/phoenix_family_platform'
+2025-10-05T21:47:01.4405427Z [command]/usr/bin/git version
+2025-10-05T21:47:01.5327217Z git version 2.51.0
+2025-10-05T21:47:01.5354613Z ##[endgroup]
+2025-10-05T21:47:01.5369119Z Temporarily overriding HOME='/home/runner/work/_temp/d0bd9888-7870-4cad-8847-035ce60449ca' before making global git config changes
+2025-10-05T21:47:01.5374511Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-05T21:47:01.5376451Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/phoenix_family_platform/phoenix_family_platform
+2025-10-05T21:47:01.5449147Z Deleting the contents of '/home/runner/work/phoenix_family_platform/phoenix_family_platform'
+2025-10-05T21:47:01.5452473Z ##[group]Initializing the repository
+2025-10-05T21:47:01.5456866Z [command]/usr/bin/git init /home/runner/work/phoenix_family_platform/phoenix_family_platform
+2025-10-05T21:47:01.6422986Z hint: Using 'master' as the name for the initial branch. This default branch name
+2025-10-05T21:47:01.6425076Z hint: is subject to change. To configure the initial branch name to use in all
+2025-10-05T21:47:01.6426777Z hint: of your new repositories, which will suppress this warning, call:
+2025-10-05T21:47:01.6427836Z hint:
+2025-10-05T21:47:01.6428567Z hint: 	git config --global init.defaultBranch <name>
+2025-10-05T21:47:01.6429823Z hint:
+2025-10-05T21:47:01.6430684Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2025-10-05T21:47:01.6432117Z hint: 'development'. The just-created branch can be renamed via this command:
+2025-10-05T21:47:01.6433243Z hint:
+2025-10-05T21:47:01.6433822Z hint: 	git branch -m <name>
+2025-10-05T21:47:01.6434499Z hint:
+2025-10-05T21:47:01.6435423Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2025-10-05T21:47:01.6464272Z Initialized empty Git repository in /home/runner/work/phoenix_family_platform/phoenix_family_platform/.git/
+2025-10-05T21:47:01.6475137Z [command]/usr/bin/git remote add origin https://github.com/classicwilly/phoenix_family_platform
+2025-10-05T21:47:01.6598203Z ##[endgroup]
+2025-10-05T21:47:01.6600712Z ##[group]Disabling automatic garbage collection
+2025-10-05T21:47:01.6603650Z [command]/usr/bin/git config --local gc.auto 0
+2025-10-05T21:47:01.6632308Z ##[endgroup]
+2025-10-05T21:47:01.6633055Z ##[group]Setting up auth
+2025-10-05T21:47:01.6639642Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-05T21:47:01.6669521Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-05T21:47:01.8294035Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2025-10-05T21:47:01.8323278Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2025-10-05T21:47:01.8543173Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2025-10-05T21:47:01.8578540Z ##[endgroup]
+2025-10-05T21:47:01.8580716Z ##[group]Fetching the repository
+2025-10-05T21:47:01.8591028Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +d9dc609de676c07001c8af63137a39f67cd9e21f:refs/remotes/pull/2/merge
+2025-10-05T21:47:02.4393814Z From https://github.com/classicwilly/phoenix_family_platform
+2025-10-05T21:47:02.4396623Z  * [new branch]      e2e-ci-artifacts                         -> origin/e2e-ci-artifacts
+2025-10-05T21:47:02.4399478Z  * [new branch]      e2e-ci-artifacts-ready                   -> origin/e2e-ci-artifacts-ready
+2025-10-05T21:47:02.4402131Z  * [new branch]      e2e-frontend-trimmed-clean               -> origin/e2e-frontend-trimmed-clean
+2025-10-05T21:47:02.4404695Z  * [new branch]      e2e-frontend-trimmed-lean                -> origin/e2e-frontend-trimmed-lean
+2025-10-05T21:47:02.4407371Z  * [new branch]      e2e-frontend-trimmed-lean-on-main        -> origin/e2e-frontend-trimmed-lean-on-main
+2025-10-05T21:47:02.4409879Z  * [new branch]      main                                     -> origin/main
+2025-10-05T21:47:02.4411647Z  * [new ref]         d9dc609de676c07001c8af63137a39f67cd9e21f -> pull/2/merge
+2025-10-05T21:47:02.4492788Z ##[endgroup]
+2025-10-05T21:47:02.4495118Z ##[group]Determining the checkout info
+2025-10-05T21:47:02.4500094Z ##[endgroup]
+2025-10-05T21:47:02.4501802Z [command]/usr/bin/git sparse-checkout disable
+2025-10-05T21:47:02.4582995Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2025-10-05T21:47:02.4611566Z ##[group]Checking out the ref
+2025-10-05T21:47:02.4613938Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2/merge
+2025-10-05T21:47:02.4765606Z Note: switching to 'refs/remotes/pull/2/merge'.
+2025-10-05T21:47:02.4766974Z 
+2025-10-05T21:47:02.4767966Z You are in 'detached HEAD' state. You can look around, make experimental
+2025-10-05T21:47:02.4772184Z changes and commit them, and you can discard any commits you make in this
+2025-10-05T21:47:02.4776740Z state without impacting any branches by switching back to a branch.
+2025-10-05T21:47:02.4779459Z 
+2025-10-05T21:47:02.4781160Z If you want to create a new branch to retain commits you create, you may
+2025-10-05T21:47:02.4784285Z do so (now or later) by using -c with the switch command. Example:
+2025-10-05T21:47:02.4785983Z 
+2025-10-05T21:47:02.4786477Z   git switch -c <new-branch-name>
+2025-10-05T21:47:02.4787282Z 
+2025-10-05T21:47:02.4787745Z Or undo this operation with:
+2025-10-05T21:47:02.4788496Z 
+2025-10-05T21:47:02.4789202Z   git switch -
+2025-10-05T21:47:02.4789812Z 
+2025-10-05T21:47:02.4790881Z Turn off this advice by setting config variable advice.detachedHead to false
+2025-10-05T21:47:02.4792996Z 
+2025-10-05T21:47:02.4794921Z HEAD is now at d9dc609 Merge c4d5d2d87d3479dbdbe6af9d1c047cefcc12e4af into eb44bf6dbe12a7c5506da2009d3d949ddd696218
+2025-10-05T21:47:02.4799678Z ##[endgroup]
+2025-10-05T21:47:02.4812683Z [command]/usr/bin/git log -1 --format=%H
+2025-10-05T21:47:02.4834960Z d9dc609de676c07001c8af63137a39f67cd9e21f
+2025-10-05T21:47:02.5135139Z ##[group]Run actions/setup-node@v4
+2025-10-05T21:47:02.5136245Z with:
+2025-10-05T21:47:02.5136988Z   node-version: 20
+2025-10-05T21:47:02.5137808Z   always-auth: false
+2025-10-05T21:47:02.5138652Z   check-latest: false
+2025-10-05T21:47:02.5139970Z   token: ***
+2025-10-05T21:47:02.5140732Z ##[endgroup]
+2025-10-05T21:47:02.7242056Z Found in cache @ /opt/hostedtoolcache/node/20.19.5/x64
+2025-10-05T21:47:02.7247422Z ##[group]Environment details
+2025-10-05T21:47:05.2091953Z node: v20.19.5
+2025-10-05T21:47:05.2092566Z npm: 10.8.2
+2025-10-05T21:47:05.2092898Z yarn: 1.22.22
+2025-10-05T21:47:05.2093857Z ##[endgroup]
+2025-10-05T21:47:05.2212911Z ##[group]Run cd PHOENIX_CORE/web_app/frontend
+2025-10-05T21:47:05.2213302Z [36;1mcd PHOENIX_CORE/web_app/frontend[0m
+2025-10-05T21:47:05.2213561Z [36;1mnpm ci[0m
+2025-10-05T21:47:05.2339008Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:47:05.2339288Z ##[endgroup]
+2025-10-05T21:47:12.7768016Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2025-10-05T21:47:14.8322055Z npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+2025-10-05T21:47:23.0320496Z 
+2025-10-05T21:47:23.0324096Z added 835 packages, and audited 837 packages in 18s
+2025-10-05T21:47:23.0324537Z 
+2025-10-05T21:47:23.0325244Z 123 packages are looking for funding
+2025-10-05T21:47:23.0326132Z   run `npm fund` for details
+2025-10-05T21:47:23.0337198Z 
+2025-10-05T21:47:23.0337757Z found 0 vulnerabilities
+2025-10-05T21:47:23.0705197Z ##[group]Run npm run build --if-present
+2025-10-05T21:47:23.0705557Z [36;1mnpm run build --if-present[0m
+2025-10-05T21:47:23.0738323Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:47:23.0738598Z env:
+2025-10-05T21:47:23.0744527Z   BUILD_SOURCEMAP: 1
+2025-10-05T21:47:23.0744756Z ##[endgroup]
+2025-10-05T21:47:23.1874526Z 
+2025-10-05T21:47:23.1875209Z > family-emotional-intelligence@1.0.0 build
+2025-10-05T21:47:23.1875841Z > vite build
+2025-10-05T21:47:23.1876069Z 
+2025-10-05T21:47:23.4316732Z [36mvite v7.1.9 [32mbuilding for production...[36m[39m
+2025-10-05T21:47:23.4662215Z [32m✓[39m 0 modules transformed.
+2025-10-05T21:47:23.4679592Z [31m✗[39m Build failed in 10ms
+2025-10-05T21:47:23.4680349Z [31merror during build:
+2025-10-05T21:47:23.4681028Z [31mCould not resolve entry module "index.html".[31m
+2025-10-05T21:47:23.4682641Z     at getRollupError (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/parseAst.js:401:41)
+2025-10-05T21:47:23.4684704Z     at error (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/parseAst.js:397:42)
+2025-10-05T21:47:23.4687258Z     at ModuleLoader.loadEntryModule (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/node-entry.js:21586:20)
+2025-10-05T21:47:23.4688508Z     at async Promise.all (index 0)[39m
+2025-10-05T21:47:23.4819278Z ##[error]Process completed with exit code 1.
+2025-10-05T21:47:23.4896236Z ##[group]Run actions/upload-artifact@v4
+2025-10-05T21:47:23.4896523Z with:
+2025-10-05T21:47:23.4896713Z   name: playwright-report
+2025-10-05T21:47:23.4896989Z   path: PHOENIX_CORE/web_app/frontend/playwright-report
+2025-10-05T21:47:23.4897298Z   if-no-files-found: warn
+2025-10-05T21:47:23.4897517Z   compression-level: 6
+2025-10-05T21:47:23.4897722Z   overwrite: false
+2025-10-05T21:47:23.4897925Z   include-hidden-files: false
+2025-10-05T21:47:23.4898139Z ##[endgroup]
+2025-10-05T21:47:23.7005817Z ##[warning]No files were found with the provided path: PHOENIX_CORE/web_app/frontend/playwright-report. No artifacts will be uploaded.
+2025-10-05T21:47:23.7117919Z ##[group]Run actions/upload-artifact@v4
+2025-10-05T21:47:23.7118195Z with:
+2025-10-05T21:47:23.7118361Z   name: test-logs
+2025-10-05T21:47:23.7118859Z   path: PHOENIX_CORE/web_app/frontend/test-results
+PHOENIX_CORE/web_app/frontend/*.log
+
+2025-10-05T21:47:23.7119254Z   if-no-files-found: warn
+2025-10-05T21:47:23.7119468Z   compression-level: 6
+2025-10-05T21:47:23.7119667Z   overwrite: false
+2025-10-05T21:47:23.7119866Z   include-hidden-files: false
+2025-10-05T21:47:23.7120078Z ##[endgroup]
+2025-10-05T21:47:23.9260641Z ##[warning]No files were found with the provided path: PHOENIX_CORE/web_app/frontend/test-results
+PHOENIX_CORE/web_app/frontend/*.log. No artifacts will be uploaded.
+2025-10-05T21:47:23.9370111Z ##[group]Run actions/upload-artifact@v4
+2025-10-05T21:47:23.9370398Z with:
+2025-10-05T21:47:23.9370583Z   name: frontend-sourcemaps
+2025-10-05T21:47:23.9370853Z   path: PHOENIX_CORE/web_app/frontend/build/**/*.map
+2025-10-05T21:47:23.9371150Z   if-no-files-found: warn
+2025-10-05T21:47:23.9371367Z   compression-level: 6
+2025-10-05T21:47:23.9371560Z   overwrite: false
+2025-10-05T21:47:23.9371759Z   include-hidden-files: false
+2025-10-05T21:47:23.9371973Z ##[endgroup]
+2025-10-05T21:47:24.1619591Z ##[warning]No files were found with the provided path: PHOENIX_CORE/web_app/frontend/build/**/*.map. No artifacts will be uploaded.
+2025-10-05T21:47:24.1762730Z Post job cleanup.
+2025-10-05T21:47:24.2694768Z [command]/usr/bin/git version
+2025-10-05T21:47:24.2731204Z git version 2.51.0
+2025-10-05T21:47:24.2779755Z Temporarily overriding HOME='/home/runner/work/_temp/ec73a081-b1af-4ecb-981d-ae623e9aee0a' before making global git config changes
+2025-10-05T21:47:24.2781707Z Adding repository directory to the temporary git global config as a safe directory
+2025-10-05T21:47:24.2784960Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/phoenix_family_platform/phoenix_family_platform
+2025-10-05T21:47:24.2817296Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2025-10-05T21:47:24.2850229Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2025-10-05T21:47:24.3119633Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2025-10-05T21:47:24.3139550Z http.https://github.com/.extraheader
+2025-10-05T21:47:24.3152129Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2025-10-05T21:47:24.3181501Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2025-10-05T21:47:24.3499114Z Cleaning up orphan processes

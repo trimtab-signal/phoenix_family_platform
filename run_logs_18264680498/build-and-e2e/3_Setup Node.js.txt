@@ -1,0 +1,13 @@
+﻿2025-10-05T21:36:56.5828323Z ##[group]Run actions/setup-node@v4
+2025-10-05T21:36:56.5829301Z with:
+2025-10-05T21:36:56.5829936Z   node-version: 18
+2025-10-05T21:36:56.5830641Z   always-auth: false
+2025-10-05T21:36:56.5831387Z   check-latest: false
+2025-10-05T21:36:56.5832394Z   token: ***
+2025-10-05T21:36:56.5833048Z ##[endgroup]
+2025-10-05T21:36:56.7574677Z Found in cache @ /opt/hostedtoolcache/node/18.20.8/x64
+2025-10-05T21:36:56.7651316Z ##[group]Environment details
+2025-10-05T21:36:58.7027981Z node: v18.20.8
+2025-10-05T21:36:58.7029233Z npm: 10.8.2
+2025-10-05T21:36:58.7029632Z yarn: 1.22.22
+2025-10-05T21:36:58.7032625Z ##[endgroup]

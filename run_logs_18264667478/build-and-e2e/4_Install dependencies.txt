@@ -1,0 +1,29 @@
+﻿2025-10-05T21:35:48.2188082Z ##[group]Run npm ci
+2025-10-05T21:35:48.2188404Z [36;1mnpm ci[0m
+2025-10-05T21:35:48.2231493Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:35:48.2231764Z ##[endgroup]
+2025-10-05T21:35:51.3796894Z npm error code EUSAGE
+2025-10-05T21:35:51.3797569Z npm error
+2025-10-05T21:35:51.3798447Z npm error The `npm ci` command can only install with an existing package-lock.json or
+2025-10-05T21:35:51.3799715Z npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or
+2025-10-05T21:35:51.3800937Z npm error later to generate a package-lock.json file, then try again.
+2025-10-05T21:35:51.3801651Z npm error
+2025-10-05T21:35:51.3802122Z npm error Clean install a project
+2025-10-05T21:35:51.3802664Z npm error
+2025-10-05T21:35:51.3803000Z npm error Usage:
+2025-10-05T21:35:51.3803388Z npm error npm ci
+2025-10-05T21:35:51.3803732Z npm error
+2025-10-05T21:35:51.3804086Z npm error Options:
+2025-10-05T21:35:51.3804932Z npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+2025-10-05T21:35:51.3806472Z npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+2025-10-05T21:35:51.3807773Z npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+2025-10-05T21:35:51.3809046Z npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+2025-10-05T21:35:51.3810029Z npm error [--no-bin-links] [--no-fund] [--dry-run]
+2025-10-05T21:35:51.3811031Z npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+2025-10-05T21:35:51.3812149Z npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+2025-10-05T21:35:51.3812880Z npm error
+2025-10-05T21:35:51.3813575Z npm error aliases: clean-install, ic, install-clean, isntall-clean
+2025-10-05T21:35:51.3814219Z npm error
+2025-10-05T21:35:51.3814712Z npm error Run "npm help ci" for more info
+2025-10-05T21:35:51.3815786Z npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2025-10-05T21_35_48_296Z-debug-0.log
+2025-10-05T21:35:51.3883418Z ##[error]Process completed with exit code 1.

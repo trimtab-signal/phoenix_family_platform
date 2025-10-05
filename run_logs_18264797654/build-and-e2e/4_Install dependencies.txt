@@ -1,0 +1,24 @@
+﻿2025-10-05T21:42:14.0853343Z ##[group]Run cd PHOENIX_CORE/web_app/frontend
+2025-10-05T21:42:14.0853884Z [36;1mcd PHOENIX_CORE/web_app/frontend[0m
+2025-10-05T21:42:14.0854177Z [36;1mnpm ci[0m
+2025-10-05T21:42:14.0967089Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:42:14.0967518Z ##[endgroup]
+2025-10-05T21:42:18.5444843Z npm warn EBADENGINE Unsupported engine {
+2025-10-05T21:42:18.5445670Z npm warn EBADENGINE   package: '@vitejs/plugin-react@5.0.4',
+2025-10-05T21:42:18.5446251Z npm warn EBADENGINE   required: { node: '^20.19.0 || >=22.12.0' },
+2025-10-05T21:42:18.5495773Z npm warn EBADENGINE   current: { node: 'v18.20.8', npm: '10.8.2' }
+2025-10-05T21:42:18.5496692Z npm warn EBADENGINE }
+2025-10-05T21:42:18.5497191Z npm warn EBADENGINE Unsupported engine {
+2025-10-05T21:42:18.5497794Z npm warn EBADENGINE   package: 'vite@7.1.9',
+2025-10-05T21:42:18.5498478Z npm warn EBADENGINE   required: { node: '^20.19.0 || >=22.12.0' },
+2025-10-05T21:42:18.5499175Z npm warn EBADENGINE   current: { node: 'v18.20.8', npm: '10.8.2' }
+2025-10-05T21:42:18.5499822Z npm warn EBADENGINE }
+2025-10-05T21:42:22.0890119Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2025-10-05T21:42:25.0813701Z npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+2025-10-05T21:42:33.2882601Z 
+2025-10-05T21:42:33.2883849Z added 835 packages, and audited 837 packages in 19s
+2025-10-05T21:42:33.2884445Z 
+2025-10-05T21:42:33.2884680Z 123 packages are looking for funding
+2025-10-05T21:42:33.2885045Z   run `npm fund` for details
+2025-10-05T21:42:33.2897676Z 
+2025-10-05T21:42:33.2898478Z found 0 vulnerabilities
