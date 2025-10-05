@@ -32,12 +32,30 @@ jobs:
           BUILD_SOURCEMAP: '1'
         run: npm run build --if-present
 
+      - name: Serve built site for Playwright
+        working-directory: PHOENIX_CORE/web_app/frontend
+        env:
+          CI: 'true'
+        run: |
+          # Serve the built `dist/` on port 5001 in the background so Playwright
+          # can run against a static prod build. We use http-server (installed
+          # via devDependencies during npm ci) and run it in background.
+          npx http-server ./dist -p 5001 --silent &
+          # Wait a moment to ensure the server is up before running Playwright
+          for i in {1..10}; do
+            if nc -z 127.0.0.1 5001; then
+              echo "server up" && break
+            fi
+            sleep 1
+          done
+
       - name: Run Playwright smoke tests
         working-directory: PHOENIX_CORE/web_app/frontend
         env:
           CI: 'true'
         run: |
           npx playwright install --with-deps
+          # Run tests against the served dist at http://127.0.0.1:5001
           npx playwright test tests/playwright/smoke.spec.ts --reporter=list --reporter=html --workers=1
 
       - name: Upload Playwright report (on failure)
