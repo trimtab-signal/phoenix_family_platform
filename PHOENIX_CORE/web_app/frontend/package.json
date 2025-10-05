@@ -1,0 +1,77 @@
+{
+  "name": "family-emotional-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@emotion/react": "^11.11.1",
+    "@emotion/styled": "^11.11.0",
+    "@mui/icons-material": "^7.3.4",
+    "@mui/material": "^7.3.4",
+    "@mui/x-charts": "^8.13.1",
+    "@tanstack/react-query": "^5.90.2",
+    "axios": "^1.6.2",
+    "phoenix-family-platform": "file:../../..",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^6.8.1",
+    "recharts": "^2.8.0",
+    "zustand": "^5.0.8"
+  },
+  "scripts": {
+  "start": "vite",
+  "build": "vite build",
+  "build:sourcemap": "cross-env BUILD_SOURCEMAP=1 vite build",
+  "build:ci": "cross-env CI=1 BUILD_SOURCEMAP=1 vite build",
+  "test": "jest --passWithNoTests",
+  "check-prereqs": "node ./tools/check_prereqs.js",
+  "dev:start": "node ./tools/dev_start.js",
+  "test:e2e:smoke": "playwright test tests/playwright/smoke.spec.ts --project=chromium",
+  "test:e2e": "playwright test --project=chromium",
+    "eject": "echo 'Eject not needed with Vite'",
+    "format": "prettier --write src/",
+    "serve:prod": "node server.js",
+    "smoke:ci": "npm run build:ci && npm run serve:prod & npx playwright test tests/playwright/smoke.spec.ts --reporter=list"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@babel/preset-react": "^7.27.1",
+  "@babel/preset-typescript": "^7.27.1",
+  "@babel/preset-env": "^7.27.1",
+    "@playwright/test": "^1.38.0",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "babel-jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "nth-check": "^2.1.1",
+    "postcss": "^8.5.6",
+    "prettier": "^3.6.2",
+    "ts-jest": "^29.1.0",
+    "typescript": "^4.9.5",
+    "vite": "^7.1.8",
+    "cross-env": "^7.0.3",
+    "webpack-dev-server": "^5.2.2"
+  }
+}
