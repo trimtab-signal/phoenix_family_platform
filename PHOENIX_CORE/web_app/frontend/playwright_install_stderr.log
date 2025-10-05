@@ -1,0 +1,2 @@
+Failed to install browsers
+Error: Invalid installation targets: '2*'. Expecting one of: chromium, chromium-headless-shell, chromium-tip-of-tree-headless-shell, chrome, chrome-beta, msedge, msedge-beta, msedge-dev, _bidiChromium, firefox, webkit

@@ -1,0 +1,20 @@
+
+Running 1 test using 1 worker
+
+  x  1 tests\playwright\diary.spec.ts:7:5 › Diary media recorder flow (simulate blob) (30.1s)
+
+
+  1) tests\playwright\diary.spec.ts:7:5 › Diary media recorder flow (simulate blob) ────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\diary-Diary-media-recorder-flow-simulate-blob-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\diary-Diary-media-recorder-flow-simulate-blob-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\playwright\diary.spec.ts:7:5 › Diary media recorder flow (simulate blob) ─────────────────

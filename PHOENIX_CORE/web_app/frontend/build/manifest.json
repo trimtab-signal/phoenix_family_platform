@@ -1,0 +1,69 @@
+{
+  "short_name": "Family Platform",
+  "name": "Family Connection Platform - Real-time Communication & Support",
+  "description": "A comprehensive family management platform with real-time messaging, emotion tracking, expense management, and AI-powered insights designed for modern families.",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable any"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#1976d2",
+  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": [
+    "lifestyle",
+    "productivity",
+    "social",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Family Messages",
+      "short_name": "Messages",
+      "description": "Quick access to family messaging",
+      "url": "/?tab=messaging",
+      "icons": [{ "src": "favicon.ico", "sizes": "32x32" }]
+    },
+    {
+      "name": "Emotion Tracker",
+      "short_name": "Emotions",
+      "description": "Track and share emotions",
+      "url": "/?tab=emotions",
+      "icons": [{ "src": "favicon.ico", "sizes": "32x32" }]
+    },
+    {
+      "name": "Family Dashboard",
+      "short_name": "Dashboard", 
+      "description": "View family overview",
+      "url": "/?tab=dashboard",
+      "icons": [{ "src": "favicon.ico", "sizes": "32x32" }]
+    },
+    {
+      "name": "Expense Manager",
+      "short_name": "Expenses",
+      "description": "Manage family expenses",
+      "url": "/?tab=expenses", 
+      "icons": [{ "src": "favicon.ico", "sizes": "32x32" }]
+    }
+  ],
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui", "browser"],
+  "prefer_related_applications": false
+}

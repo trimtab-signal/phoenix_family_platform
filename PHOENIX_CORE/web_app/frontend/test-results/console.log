@@ -1,0 +1,34 @@
+[reqfailed] https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap net::ERR_BLOCKED_BY_ORB
+[console] log: 🚀 App component rendered by Classic Willy's React architecture
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] calling getRecent()
+[console] debug: [AssistantWidget] calling getRecent()
+[console] log: 🚀 App component rendered by Classic Willy's React architecture
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] log: 🚀 App component rendered by Classic Willy's React architecture
+[console] log: ✅ Service Worker registered: ServiceWorkerRegistration
+[console] log: 🚀 App component rendered by Classic Willy's React architecture
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] error: WebSocket connection to 'ws://127.0.0.1:5001/ws/notifications?lastId=0' failed: Error during WebSocket handshake: Unexpected response code: 403
+[console] log: 🚀 App component rendered by Classic Willy's React architecture
+[console] error: ❌ Background sync failed: family-messages-sync UnknownError: Background Sync is disabled.
+[console] error: ❌ Background sync failed: emotions-sync UnknownError: Background Sync is disabled.
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] error: Failed to load resource: the server responded with a status of 404 (Not Found)
+[console] log: 🚀 App component rendered by Classic Willy's React architecture
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] error: ❌ Background sync failed: family-messages-sync UnknownError: Background Sync is disabled.
+[console] error: ❌ Background sync failed: emotions-sync UnknownError: Background Sync is disabled.
+[console] error: WebSocket connection to 'ws://127.0.0.1:5001/ws/notifications?lastId=0' failed: Error during WebSocket handshake: Unexpected response code: 403
+[console] debug: [AssistantWidget] getRecent() returned 10
+[console] debug: [AssistantWidget] getRecent() returned 10
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
+[console] error: WebSocket connection to 'ws://127.0.0.1:5001/ws/notifications?lastId=0' failed: Error during WebSocket handshake: Unexpected response code: 403
+[console] error: WebSocket connection to 'ws://127.0.0.1:5001/ws/notifications?lastId=0' failed: Error during WebSocket handshake: Unexpected response code: 403
+[console] debug: [AssistantWidget] showToggle= true NODE_ENV= production fromQuery= false fromStorage= true
