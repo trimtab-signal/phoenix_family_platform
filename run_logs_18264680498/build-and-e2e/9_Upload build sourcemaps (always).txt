@@ -1,0 +1,10 @@
+﻿2025-10-05T21:37:02.3809436Z ##[group]Run actions/upload-artifact@v4
+2025-10-05T21:37:02.3809709Z with:
+2025-10-05T21:37:02.3809889Z   name: frontend-sourcemaps
+2025-10-05T21:37:02.3810144Z   path: PHOENIX_CORE/web_app/frontend/build/**/*.map
+2025-10-05T21:37:02.3810421Z   if-no-files-found: warn
+2025-10-05T21:37:02.3810620Z   compression-level: 6
+2025-10-05T21:37:02.3810810Z   overwrite: false
+2025-10-05T21:37:02.3811002Z   include-hidden-files: false
+2025-10-05T21:37:02.3811206Z ##[endgroup]
+2025-10-05T21:37:02.5898324Z ##[warning]No files were found with the provided path: PHOENIX_CORE/web_app/frontend/build/**/*.map. No artifacts will be uploaded.

@@ -1,0 +1,39 @@
+.settings-panel {
+  padding: 16px;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial;
+  color: #222;
+}
+.settings-panel h3 {
+  margin-top: 12px;
+  margin-bottom: 8px;
+  color: #0b5cff;
+}
+.settings-panel label {
+  display: inline-flex;
+  align-items: center;
+}
+.settings-panel input[type='range'] {
+  width: 180px;
+  margin-left: 8px;
+}
+.settings-panel button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #0b5cff;
+  color: #fff;
+}
+.settings-panel .feature-list {
+  list-style: none;
+  padding: 0;
+}
+.settings-panel .feature-list li {
+  margin: 6px 0;
+}

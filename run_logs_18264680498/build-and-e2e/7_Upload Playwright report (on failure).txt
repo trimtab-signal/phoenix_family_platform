@@ -1,0 +1,10 @@
+﻿2025-10-05T21:37:01.9408907Z ##[group]Run actions/upload-artifact@v4
+2025-10-05T21:37:01.9409186Z with:
+2025-10-05T21:37:01.9409367Z   name: playwright-report
+2025-10-05T21:37:01.9409634Z   path: PHOENIX_CORE/web_app/frontend/playwright-report
+2025-10-05T21:37:01.9409928Z   if-no-files-found: warn
+2025-10-05T21:37:01.9410135Z   compression-level: 6
+2025-10-05T21:37:01.9410319Z   overwrite: false
+2025-10-05T21:37:01.9410510Z   include-hidden-files: false
+2025-10-05T21:37:01.9410716Z ##[endgroup]
+2025-10-05T21:37:02.1485412Z ##[warning]No files were found with the provided path: PHOENIX_CORE/web_app/frontend/playwright-report. No artifacts will be uploaded.

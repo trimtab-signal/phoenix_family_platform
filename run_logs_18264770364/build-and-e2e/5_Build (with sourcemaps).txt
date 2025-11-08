@@ -1,0 +1,20 @@
+﻿2025-10-05T21:47:23.0705178Z ##[group]Run npm run build --if-present
+2025-10-05T21:47:23.0705553Z [36;1mnpm run build --if-present[0m
+2025-10-05T21:47:23.0738317Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:47:23.0738595Z env:
+2025-10-05T21:47:23.0744522Z   BUILD_SOURCEMAP: 1
+2025-10-05T21:47:23.0744753Z ##[endgroup]
+2025-10-05T21:47:23.1874431Z 
+2025-10-05T21:47:23.1875198Z > family-emotional-intelligence@1.0.0 build
+2025-10-05T21:47:23.1875831Z > vite build
+2025-10-05T21:47:23.1876062Z 
+2025-10-05T21:47:23.4316704Z [36mvite v7.1.9 [32mbuilding for production...[36m[39m
+2025-10-05T21:47:23.4662192Z [32m✓[39m 0 modules transformed.
+2025-10-05T21:47:23.4679576Z [31m✗[39m Build failed in 10ms
+2025-10-05T21:47:23.4680339Z [31merror during build:
+2025-10-05T21:47:23.4681020Z [31mCould not resolve entry module "index.html".[31m
+2025-10-05T21:47:23.4682547Z     at getRollupError (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/parseAst.js:401:41)
+2025-10-05T21:47:23.4684696Z     at error (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/parseAst.js:397:42)
+2025-10-05T21:47:23.4687249Z     at ModuleLoader.loadEntryModule (file:///home/runner/work/phoenix_family_platform/phoenix_family_platform/PHOENIX_CORE/web_app/frontend/node_modules/rollup/dist/es/shared/node-entry.js:21586:20)
+2025-10-05T21:47:23.4688502Z     at async Promise.all (index 0)[39m
+2025-10-05T21:47:23.4819265Z ##[error]Process completed with exit code 1.

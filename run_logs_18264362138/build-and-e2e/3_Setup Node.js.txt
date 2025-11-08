@@ -1,0 +1,17 @@
+﻿2025-10-05T21:08:37.5467746Z ##[group]Run actions/setup-node@v4
+2025-10-05T21:08:37.5468760Z with:
+2025-10-05T21:08:37.5469504Z   node-version: 18
+2025-10-05T21:08:37.5470307Z   cache: npm
+2025-10-05T21:08:37.5471096Z   always-auth: false
+2025-10-05T21:08:37.5471935Z   check-latest: false
+2025-10-05T21:08:37.5473013Z   token: ***
+2025-10-05T21:08:37.5473778Z ##[endgroup]
+2025-10-05T21:08:37.7220669Z Found in cache @ /opt/hostedtoolcache/node/18.20.8/x64
+2025-10-05T21:08:37.7227226Z ##[group]Environment details
+2025-10-05T21:08:40.5165116Z node: v18.20.8
+2025-10-05T21:08:40.5166576Z npm: 10.8.2
+2025-10-05T21:08:40.5167437Z yarn: 1.22.22
+2025-10-05T21:08:40.5168834Z ##[endgroup]
+2025-10-05T21:08:40.5192999Z [command]/opt/hostedtoolcache/node/18.20.8/x64/bin/npm config get cache
+2025-10-05T21:08:40.8697446Z /home/runner/.npm
+2025-10-05T21:08:40.8846976Z ##[error]Dependencies lock file is not found in /home/runner/work/phoenix_family_platform/phoenix_family_platform. Supported file patterns: package-lock.json,npm-shrinkwrap.json,yarn.lock

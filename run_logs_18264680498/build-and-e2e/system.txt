@@ -1,0 +1,5 @@
+2025-10-05T21:36:52.2890000Z Job is about to start running on the hosted runner: GitHub Actions 1000000094
+2025-10-05T21:36:52.2890000Z Job is waiting for a hosted runner to come online.
+2025-10-05T21:36:52.2890000Z Requested labels: ubuntu-latest
+2025-10-05T21:36:52.2890000Z Job defined at: classicwilly/phoenix_family_platform/.github/workflows/frontend-e2e-ci.yml@refs/pull/2/merge
+2025-10-05T21:36:52.2890000Z Waiting for a runner to pick up this job...

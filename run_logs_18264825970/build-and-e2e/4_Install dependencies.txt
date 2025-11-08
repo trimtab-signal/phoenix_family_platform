@@ -1,0 +1,14 @@
+﻿2025-10-05T21:53:02.0835763Z ##[group]Run cd PHOENIX_CORE/web_app/frontend
+2025-10-05T21:53:02.0836162Z [36;1mcd PHOENIX_CORE/web_app/frontend[0m
+2025-10-05T21:53:02.0836431Z [36;1mnpm ci[0m
+2025-10-05T21:53:02.0937368Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:53:02.0937660Z ##[endgroup]
+2025-10-05T21:53:08.7518861Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2025-10-05T21:53:11.2024194Z npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+2025-10-05T21:53:18.9723499Z 
+2025-10-05T21:53:18.9724469Z added 835 packages, and audited 837 packages in 17s
+2025-10-05T21:53:18.9725009Z 
+2025-10-05T21:53:18.9725329Z 123 packages are looking for funding
+2025-10-05T21:53:18.9725961Z   run `npm fund` for details
+2025-10-05T21:53:18.9736396Z 
+2025-10-05T21:53:18.9736806Z found 0 vulnerabilities

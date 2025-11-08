@@ -1,0 +1,30 @@
+﻿2025-10-05T21:36:58.7153210Z ##[group]Run cd PHOENIX_CORE/web_app/frontend
+2025-10-05T21:36:58.7153672Z [36;1mcd PHOENIX_CORE/web_app/frontend[0m
+2025-10-05T21:36:58.7153976Z [36;1mnpm ci[0m
+2025-10-05T21:36:58.7258349Z shell: /usr/bin/bash -e {0}
+2025-10-05T21:36:58.7258682Z ##[endgroup]
+2025-10-05T21:37:01.9238282Z npm error code EUSAGE
+2025-10-05T21:37:01.9239004Z npm error
+2025-10-05T21:37:01.9239978Z npm error The `npm ci` command can only install with an existing package-lock.json or
+2025-10-05T21:37:01.9240908Z npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or
+2025-10-05T21:37:01.9241730Z npm error later to generate a package-lock.json file, then try again.
+2025-10-05T21:37:01.9242208Z npm error
+2025-10-05T21:37:01.9242570Z npm error Clean install a project
+2025-10-05T21:37:01.9242912Z npm error
+2025-10-05T21:37:01.9243109Z npm error Usage:
+2025-10-05T21:37:01.9243319Z npm error npm ci
+2025-10-05T21:37:01.9243524Z npm error
+2025-10-05T21:37:01.9243718Z npm error Options:
+2025-10-05T21:37:01.9244241Z npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+2025-10-05T21:37:01.9245142Z npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+2025-10-05T21:37:01.9245839Z npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+2025-10-05T21:37:01.9246472Z npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+2025-10-05T21:37:01.9246958Z npm error [--no-bin-links] [--no-fund] [--dry-run]
+2025-10-05T21:37:01.9247464Z npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+2025-10-05T21:37:01.9248023Z npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+2025-10-05T21:37:01.9248384Z npm error
+2025-10-05T21:37:01.9249040Z npm error aliases: clean-install, ic, install-clean, isntall-clean
+2025-10-05T21:37:01.9249699Z npm error
+2025-10-05T21:37:01.9250153Z npm error Run "npm help ci" for more info
+2025-10-05T21:37:01.9250793Z npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2025-10-05T21_36_58_799Z-debug-0.log
+2025-10-05T21:37:01.9320745Z ##[error]Process completed with exit code 1.
