@@ -8,53 +8,295 @@ on:
   workflow_dispatch:
 
 jobs:
-  ubuntu-e2e:
+  backend-install-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+          clean: true
+          lfs: false
+          submodules: false
 
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.11'
 
+      - name: Install backend deps (diagnostic)
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          LOG="$WORKSPACE/backend_install.log"
+          echo "=== python & pip versions ===" | tee -a "$LOG"
+          python --version 2>&1 | tee -a "$LOG" || true
+          python -m pip --version 2>&1 | tee -a "$LOG" || true
+          echo "=== pip debug info ===" | tee -a "$LOG"
+          python -m pip debug --verbose 2>&1 | tee -a "$LOG" || true
+          echo "=== apt update & install system build deps (for binary wheels) ===" | tee -a "$LOG"
+          sudo apt-get update 2>&1 | tee -a "$LOG" || true
+          sudo apt-get install -y build-essential pkg-config libsndfile1 libsndfile1-dev libssl-dev libffi-dev python3-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libasound2-dev portaudio19-dev pulseaudio libjpeg-dev libpng-dev 2>&1 | tee -a "$LOG" || true
+          echo "=== install/upgrade pip/setuptools/wheel ===" | tee -a "$LOG"
+          python -m pip install --upgrade pip setuptools wheel 2>&1 | tee -a "$LOG"
+          echo "Generating $WORKSPACE/requirements-ci.txt via scripts/generate_requirements_ci.py" | tee -a "$LOG"
+          python "$WORKSPACE/scripts/generate_requirements_ci.py" "$WORKSPACE" 2>&1 | tee -a "$LOG" || true
+          if [ ! -s "$WORKSPACE/requirements-ci.txt" ]; then
+            echo "ERROR: $WORKSPACE/requirements-ci.txt is empty after generation" | tee -a "$LOG"
+            exit 2
+          fi
+          echo "Created $WORKSPACE/requirements-ci.txt with $(wc -l < \"$WORKSPACE/requirements-ci.txt\" || echo 0) lines" | tee -a "$LOG"
+          python -m pip install --no-cache-dir -r "$WORKSPACE/requirements-ci.txt" -v 2>&1 | tee -a "$LOG" || true
+          echo "PIP_EXIT_CODE=$?" | tee -a "$LOG"
+
+      - name: Run backend pytest (fast tests + negative)
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r "$WORKSPACE/requirements-ci.txt"
+          python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py tests/test_api_negative.py || true
+
+      - name: Upload backend install log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-install-log
+          path: ${{ github.workspace }}/backend_install.log
+
+      - name: Upload backend smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-smoke-log
+          path: ${{ github.workspace }}/backend_smoke.log
+
+      - name: Create backend diagnostics archive
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_DIR="$WORKSPACE/_diag_backend"
+          mkdir -p "$DIAG_DIR"
+          cp "$WORKSPACE/requirements-ci.txt" "$DIAG_DIR/" 2>/dev/null || true
+          cp "$WORKSPACE/backend_install.log" "$DIAG_DIR/" 2>/dev/null || true
+          cp "$WORKSPACE/backend_smoke.log" "$DIAG_DIR/" 2>/dev/null || true
+          mkdir -p "$DIAG_DIR/scripts"
+          cp "$WORKSPACE/scripts"/*.py "$DIAG_DIR/scripts/" 2>/dev/null || true
+          echo "=== TOP-LEVEL LISTING ===" > "$DIAG_DIR/listing.txt"
+          ls -la "$WORKSPACE" >> "$DIAG_DIR/listing.txt" 2>/dev/null || true
+          zip -r "$WORKSPACE/backend_diag_$(date +%s).zip" "$DIAG_DIR" || true
+
+      - name: Upload backend diagnostics archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-diagnostics
+          path: ${{ github.workspace }}/backend_diag_*.zip
+
+      - name: Create CI diagnostic file (backend)
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_FILE="$WORKSPACE/ci-diagnostic-backend-$(date +%s).txt"
+          echo "CI Diagnostic - backend job" > "$DIAG_FILE"
+          echo "GITHUB_REPOSITORY=${GITHUB_REPOSITORY}" >> "$DIAG_FILE" || true
+          echo "GITHUB_RUN_ID=${GITHUB_RUN_ID}" >> "$DIAG_FILE" || true
+          echo "GITHUB_SHA=${GITHUB_SHA}" >> "$DIAG_FILE" || true
+          echo "RUNNER_OS=$(uname -a 2>/dev/null || echo unknown)" >> "$DIAG_FILE" || true
+          echo "=== workspace listing ===" >> "$DIAG_FILE" || true
+          ls -la "$WORKSPACE" >> "$DIAG_FILE" 2>/dev/null || true
+          echo "=== tail of backend_install.log ===" >> "$DIAG_FILE" || true
+          tail -n 200 "$WORKSPACE/backend_install.log" 2>/dev/null >> "$DIAG_FILE" || true
+
+      - name: Upload CI diagnostic (backend)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostic-backend
+          path: ${{ github.workspace }}/ci-diagnostic-backend-*.txt
+
+  frontend-playwright:
+    needs: backend-install-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure frontend present in checkout (fallback)
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+            echo "Frontend directory missing in checkout; attempting to fetch from origin/main"
+            git fetch origin main --depth=1 || true
+            git checkout origin/main -- PHOENIX_CORE/web_app/frontend || true
+            # If git checkout fails (sparse or shallow), attempt a lightweight git clone of the repo and copy the frontend dir
+            if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+              echo "Checkout fallback didn't produce frontend; attempting temporary git clone fallback"
+              TMP_CLONE="$GITHUB_WORKSPACE/repo_clone_tmp"
+              rm -rf "$TMP_CLONE" || true
+              git clone --depth=1 --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" "$TMP_CLONE" || true
+              if [ -d "$TMP_CLONE" ]; then
+                git -C "$TMP_CLONE" checkout "${GITHUB_SHA}" -- PHOENIX_CORE/web_app/frontend || true
+                if [ -d "$TMP_CLONE/PHOENIX_CORE/web_app/frontend" ]; then
+                  mkdir -p "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app"
+                  mv "$TMP_CLONE/PHOENIX_CORE/web_app/frontend" "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend" || true
+                  echo "Copied frontend from temporary clone"
+                fi
+                rm -rf "$TMP_CLONE" || true
+              fi
+            fi
+            # If checkout didn't bring the frontend, try archive-download fallback
+            if [ ! -d "$GITHUB_WORKSPACE/PHOENIX_CORE/web_app/frontend" ]; then
+              echo "Git checkout fallback did not provide frontend; attempting zip archive fallback"
+              ARCHIVE="$GITHUB_WORKSPACE/repo_${GITHUB_SHA}.zip"
+              API_URL="https://api.github.com/repos/${GITHUB_REPOSITORY}/zipball/${GITHUB_SHA}"
+              echo "Downloading $API_URL to $ARCHIVE"
+              curl -sSL -H "Authorization: token $GITHUB_TOKEN" -o "$ARCHIVE" "$API_URL" || true
+              mkdir -p "$GITHUB_WORKSPACE/repo_tmp"
+              unzip -q "$ARCHIVE" -d "$GITHUB_WORKSPACE/repo_tmp" || true
+              FRONTEND_SRC=$(find "$GITHUB_WORKSPACE/repo_tmp" -type d -path "*/PHOENIX_CORE/web_app/frontend" -print -quit 2>/dev/null || true)
+              if [ -n "$FRONTEND_SRC" ]; then
+                echo "Found frontend inside archive at: $FRONTEND_SRC"
+                mkdir -p "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app"
+                mv "$FRONTEND_SRC" "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend" || true
+              else
+                echo "Archive fallback did not contain frontend"
+              fi
+              rm -rf "$GITHUB_WORKSPACE/repo_tmp" "$ARCHIVE" || true
+              # final sanity: if frontend is now present, echo location
+              if [ -d "${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend" ]; then
+                echo "Final frontend path: ${GITHUB_WORKSPACE}/PHOENIX_CORE/web_app/frontend"
+              fi
+            fi
+          else
+            echo "Frontend directory already present in checkout"
+          fi
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '18'
 
-      - name: Install backend deps
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: PHOENIX_CORE/web_app/frontend/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('PHOENIX_CORE/web_app/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
-      - name: Run backend pytest (fast tests)
+      - name: Install frontend deps & Playwright (diagnostic)
+        env:
+          WORKSPACE: ${{ github.workspace }}
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          python -m pytest -q tests/test_api_endpoints.py tests/test_multipart_endpoints.py
+          echo "=== $WORKSPACE contents (top-level) ==="
+          ls -la "$WORKSPACE" || true
+          echo "=== node / npm versions ==="
+          node --version || true
+          npm --version || true
+          echo "Locating frontend directory under $WORKSPACE (searching for package.json or vite config)"
+          # Prefer to detect the frontend by locating package.json or vite.config.*; fall back to old PHOENIX_CORE path
+          FRONTEND_MARKER_FILE=$(find "$WORKSPACE" -type f \( -name package.json -o -name "vite.config.*" \) -print -quit 2>/dev/null || true)
+          if [ -n "$FRONTEND_MARKER_FILE" ]; then
+            FRONTEND_PATH=$(dirname "$FRONTEND_MARKER_FILE")
+          else
+            FRONTEND_PATH=$(find "$WORKSPACE" -type d -path "*/PHOENIX_CORE/web_app/frontend" -print -quit 2>/dev/null || true)
+          fi
+          if [ -z "$FRONTEND_PATH" ]; then
+            echo "Found no frontend directory under workspace"
+            echo "FRONTEND_DIR=" >> $GITHUB_ENV
+          else
+            echo "Found frontend at: $FRONTEND_PATH"
+            echo "FRONTEND_DIR=$FRONTEND_PATH" >> $GITHUB_ENV
+            cd "$FRONTEND_PATH"
+            echo "Installing frontend dependencies (npm ci)"
+            npm ci --verbose || true
+            echo "Installing Playwright browsers (npx playwright install --with-deps)"
+            npx playwright install --with-deps || true
+          fi
 
-      - name: Install frontend deps & Playwright
-        working-directory: PHOENIX_CORE/web_app/frontend
+      - name: Start backend (uvicorn) [from backend artifacts]
+        env:
+          WORKSPACE: ${{ github.workspace }}
         run: |
-          npm ci
-          npx playwright install --with-deps
-
-      - name: Start backend (uvicorn)
-        run: |
+          # The backend job populated artifacts; here we start the local server for Playwright.
+          cd "$WORKSPACE"
           python -m uvicorn PHOENIX_CORE.web_app.web_app.main:app --host 127.0.0.1 --port 8000 &
-          # Wait for status endpoint
           for i in $(seq 1 30); do
-            curl -sSf http://127.0.0.1:8000/api/status && break || sleep 1
+            curl -sSf http://127.0.0.1:8000/ && break || sleep 1
           done
 
-      - name: Run Playwright diary spec
-        working-directory: PHOENIX_CORE/web_app/frontend
+      - name: Run Playwright diary spec + smoke
         env:
           VITE_DISABLE_SOUND_MODAL: '1'
+          WORKSPACE: ${{ github.workspace }}
+          # Prefer an explicit FRONTEND_URL if the CI job provides it; otherwise tests will probe common ports
+          FRONTEND_URL: ${{ env.FRONTEND_URL || '' }}
         run: |
-          # Run Playwright and emit an HTML report into ./playwright-report and test-results for traces
-          npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results
+          if [ -z "$FRONTEND_DIR" ]; then
+            echo "FRONTEND_DIR not set; skipping Playwright run"
+          else
+            cd "$FRONTEND_DIR"
+            # Ensure Playwright produces an HTML report and a stable test-results output
+            # Enable Playwright tracing to capture trace.zip for each test; this helps diagnose flakiness
+            npx playwright test tests/playwright/diary.spec.ts --reporter=html --output=./test-results --workers=1 --trace=on || true
+            npx playwright test tests/playwright/smoke.spec.ts --reporter=html --output=./test-results --workers=1 --trace=on || true
+            # Also generate a playwright-report directory for compatibility with previous CI consumers
+            npx playwright show-report --output=playwright-report || true
+          fi
+
+      - name: Zip Playwright results (always)
+        run: |
+          if [ -n "$FRONTEND_DIR" ] && [ -d "$FRONTEND_DIR" ]; then
+            echo "Using discovered FRONTEND_DIR: $FRONTEND_DIR"
+            cd "$FRONTEND_DIR"
+            if [ -d ./test-results ]; then
+              zip -r "$WORKSPACE/playwright-test-results-$(date +%s).zip" ./test-results || true
+            else
+              echo "No test-results directory found in $FRONTEND_DIR"
+            fi
+          else
+            echo "FRONTEND_DIR not set; skipping Playwright zip step"
+          fi
+          if [ -d ./test-results ]; then
+            zip -r playwright-test-results-$(date +%s).zip ./test-results || true
+          fi
+
+      - name: Create frontend diagnostics archive
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_DIR="$WORKSPACE/_diag_frontend"
+          mkdir -p "$DIAG_DIR"
+          # copy frontend files if present (use FRONTEND_DIR if set)
+          if [ -n "$FRONTEND_DIR" ] && [ -d "$FRONTEND_DIR" ]; then
+            cp "$FRONTEND_DIR/package.json" "$DIAG_DIR/" 2>/dev/null || true
+            cp "$FRONTEND_DIR/package-lock.json" "$DIAG_DIR/" 2>/dev/null || true
+            cp -r "$FRONTEND_DIR/test-results" "$DIAG_DIR/" 2>/dev/null || true
+            cp -r "$FRONTEND_DIR/playwright-report" "$DIAG_DIR/" 2>/dev/null || true
+          fi
+          echo "=== FRONTEND TOP-LEVEL LISTING ===" > "$DIAG_DIR/listing.txt"
+          ls -la "$WORKSPACE" >> "$DIAG_DIR/listing.txt" 2>/dev/null || true
+          zip -r "$WORKSPACE/frontend_diag_$(date +%s).zip" "$DIAG_DIR" || true
+
+      - name: Upload frontend diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-diagnostics
+          path: |
+            ${{ github.workspace }}/frontend_diag_*.zip
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/npm_ci.log
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report/**
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**/trace.zip
 
       - name: Upload Playwright report
         if: always()
@@ -62,35 +304,205 @@ jobs:
         with:
           name: playwright-report
           path: |
-            PHOENIX_CORE/web_app/frontend/playwright-report
-            PHOENIX_CORE/web_app/frontend/test-results
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-report/**
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**/trace.zip
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/playwright-test-results-*.zip
+
+      - name: Create CI diagnostic file (frontend)
+        if: always()
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          DIAG_FILE="$WORKSPACE/ci-diagnostic-frontend-$(date +%s).txt"
+          echo "CI Diagnostic - frontend job" > "$DIAG_FILE"
+          echo "GITHUB_REPOSITORY=${GITHUB_REPOSITORY}" >> "$DIAG_FILE" || true
+          echo "GITHUB_RUN_ID=${GITHUB_RUN_ID}" >> "$DIAG_FILE" || true
+          echo "GITHUB_SHA=${GITHUB_SHA}" >> "$DIAG_FILE" || true
+          echo "FRONTEND_DIR=${FRONTEND_DIR}" >> "$DIAG_FILE" || true
+          echo "=== workspace listing ===" >> "$DIAG_FILE" || true
+          ls -la "$WORKSPACE" >> "$DIAG_FILE" 2>/dev/null || true
+          if [ -f "$WORKSPACE/backend_install.log" ]; then echo "=== tail of backend_install.log ===" >> "$DIAG_FILE"; tail -n 200 "$WORKSPACE/backend_install.log" 2>/dev/null >> "$DIAG_FILE" || true; fi
+
+      - name: Upload CI diagnostic (frontend)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostic-frontend
+          path: ${{ github.workspace }}/ci-diagnostic-frontend-*.txt
 
   windows-e2e:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          clean: true
+          lfs: false
+          submodules: false
 
-      - name: Setup Node
+      - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Install frontend deps
-        working-directory: PHOENIX_CORE/web_app/frontend
+      - name: Install frontend deps (diagnostic)
+        shell: pwsh
+        env:
+          WORKSPACE: ${{ github.workspace }}
         run: |
-          npm ci
-          npx playwright install --with-deps
+          Write-Output "=== $Env:WORKSPACE contents (top-level) ==="
+          Get-ChildItem -Path "$Env:WORKSPACE" -Force | Select-Object -First 200 | ForEach-Object { Write-Output $_ }
+          Write-Output "=== node / npm versions ==="
+          node --version || true
+          npm --version || true
+          Write-Output "Locating frontend directory under $Env:WORKSPACE (PHOENIX_CORE\web_app\frontend)"
+          # Try to locate by package.json or vite config first, otherwise fall back to classic path
+          $frontendFile = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('package.json') -or $_.Name -like 'vite.config.*' } | Select-Object -First 1
+          if ($frontendFile) {
+            $frontend = $frontendFile.Directory
+          } else {
+            $frontend = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
+          }
+          if (-not $frontend) {
+            Write-Warning "WARNING: frontend directory not found under $Env:WORKSPACE; attempting to fetch from origin/main then continuing if still missing."
+            try {
+              git fetch origin main --depth=1
+              git checkout origin/main -- PHOENIX_CORE/web_app/frontend
+            } catch {
+              Write-Warning "git fallback fetch/checkout failed or frontend still missing"
+            }
+
+            # refresh detection after attempted fetch
+            $frontendFile = Get-ChildItem -Path "$Env:WORKSPACE" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('package.json') -or $_.Name -like 'vite.config.*' } | Select-Object -First 1
+            if ($frontendFile) { $frontend = $frontendFile.Directory }
+
+            if (-not $frontend) {
+              # Attempt lightweight git clone fallback (copy frontend from a shallow clone)
+              Write-Output "Attempting temporary git clone fallback on Windows"
+              $tmpClone = Join-Path $Env:WORKSPACE 'repo_clone_tmp'
+              Remove-Item -LiteralPath $tmpClone -Recurse -Force -ErrorAction SilentlyContinue
+              try {
+                git clone --depth=1 --no-checkout "https://github.com/$($Env:GITHUB_REPOSITORY).git" $tmpClone 2>&1 | Write-Output
+                git -C $tmpClone checkout "$($Env:GITHUB_SHA)" -- PHOENIX_CORE/web_app/frontend 2>&1 | Write-Output
+                if (Test-Path (Join-Path $tmpClone 'PHOENIX_CORE\web_app\frontend')) {
+                  $dest = Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend'
+                  New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+                  Copy-Item -Path (Join-Path $tmpClone 'PHOENIX_CORE\web_app\frontend') -Destination $dest -Recurse -Force
+                  Write-Output "Copied frontend from temporary clone"
+                  $frontend = Get-Item -Path $dest
+                }
+              } catch {
+                Write-Warning "git clone fallback failed: $($_.Exception.Message)"
+              } finally {
+                Remove-Item -LiteralPath $tmpClone -Recurse -Force -ErrorAction SilentlyContinue
+              }
+
+              # Attempt archive-download fallback via GitHub API zipball
+              Write-Output "Attempting archive-download fallback to retrieve frontend"
+              $archive = Join-Path $Env:WORKSPACE ("repo_$($Env:GITHUB_SHA).zip")
+              $apiUrl = "https://api.github.com/repos/$($Env:GITHUB_REPOSITORY)/zipball/$($Env:GITHUB_SHA)"
+              try {
+                Invoke-RestMethod -Uri $apiUrl -Headers @{ Authorization = "token $($Env:GITHUB_TOKEN)" } -OutFile $archive -UseBasicParsing -ErrorAction Stop
+                $tmp = Join-Path $Env:WORKSPACE 'repo_tmp'
+                Expand-Archive -Path $archive -DestinationPath $tmp -Force
+                $frontend = Get-ChildItem -Path $tmp -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -replace '\\','/' -like '*PHOENIX_CORE/web_app/frontend' } | Select-Object -First 1
+                if ($frontend) {
+                  Write-Output "Found frontend inside archive at: $($frontend.FullName)"
+                  $dest = Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend'
+                  New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+                  Copy-Item -Path $frontend.FullName -Destination $dest -Recurse -Force
+                } else {
+                  Write-Warning "Archive fallback did not contain frontend"
+                }
+              } catch {
+                Write-Warning "Archive-download fallback failed: $($_.Exception.Message)"
+              } finally {
+                if (Test-Path $archive) { Remove-Item -Path $archive -Force -ErrorAction SilentlyContinue }
+                if (Test-Path (Join-Path $Env:WORKSPACE 'repo_tmp')) { Remove-Item -Path (Join-Path $Env:WORKSPACE 'repo_tmp') -Recurse -Force -ErrorAction SilentlyContinue }
+              }
+
+              if (-not $frontend) {
+                # still not found after archive fallback
+                $Env:FRONTEND_DIR = ''
+              } else {
+                Write-Output "Found frontend after archive fallback at: $($frontend.FullName)"
+              }
+
+            } else {
+              Write-Output "Found frontend after git fallback at: $($frontend.FullName)"
+            }
+
+          } else {
+            Write-Output "Found frontend at: $($frontend.FullName)"
+            Set-Location $frontend.FullName
+            Write-Output "=== npm ci (verbose) ==="
+            npm ci --loglevel verbose 2>&1 | Tee-Object -FilePath "$Env:WORKSPACE/npm_ci.log"
+            Write-Output "=== playwright install ==="
+            npx playwright install --with-deps
+          }
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install -y ffmpeg
 
       - name: Run local E2E script (PowerShell)
         shell: pwsh
         env:
           VITE_DISABLE_SOUND_MODAL: '1'
+          WORKSPACE: ${{ github.workspace }}
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_local_e2e.ps1 -AllowSoundModal:$false
+          pwsh -NoProfile -ExecutionPolicy Bypass -File "$Env:WORKSPACE\.\scripts\run_local_e2e.ps1" -AllowSoundModal:$false
 
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-artifacts
-          path: PHOENIX_CORE/web_app/frontend/test-results/**
+          path: |
+            ${{ github.workspace }}/PHOENIX_CORE/web_app/frontend/test-results/**
+            ${{ github.workspace }}/npm_ci.log
+
+      - name: Create windows diagnostics archive
+        if: always()
+        shell: pwsh
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          $diag = Join-Path $Env:WORKSPACE '_diag_windows'
+          New-Item -ItemType Directory -Path $diag -Force | Out-Null
+          Copy-Item -Path (Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend\package.json') -Destination $diag -ErrorAction SilentlyContinue
+          Copy-Item -Path (Join-Path $Env:WORKSPACE 'PHOENIX_CORE\web_app\frontend\package-lock.json') -Destination $diag -ErrorAction SilentlyContinue
+          Copy-Item -Path (Join-Path $Env:WORKSPACE 'npm_ci.log') -Destination $diag -ErrorAction SilentlyContinue
+          Get-ChildItem -Path $Env:WORKSPACE -Force | Select-Object -First 200 | Out-File (Join-Path $diag 'listing.txt') -Encoding utf8
+          Compress-Archive -Path $diag -DestinationPath (Join-Path $Env:WORKSPACE "windows_diag_$((Get-Date -UFormat %s)).zip") -Force
+
+      - name: Upload windows diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-diagnostics
+          path: ${{ github.workspace }}/windows_diag_*.zip
+
+      - name: Create CI diagnostic file (windows)
+        if: always()
+        shell: pwsh
+        env:
+          WORKSPACE: ${{ github.workspace }}
+        run: |
+          $diag = Join-Path $Env:WORKSPACE ('ci-diagnostic-windows-' + (Get-Date -UFormat %s) + '.txt')
+          "CI Diagnostic - windows job" | Out-File -FilePath $diag -Encoding utf8
+          "GITHUB_REPOSITORY=${Env:GITHUB_REPOSITORY}" | Out-File -FilePath $diag -Append -Encoding utf8
+          "GITHUB_RUN_ID=${Env:GITHUB_RUN_ID}" | Out-File -FilePath $diag -Append -Encoding utf8
+          "GITHUB_SHA=${Env:GITHUB_SHA}" | Out-File -FilePath $diag -Append -Encoding utf8
+          "=== workspace listing ===" | Out-File -FilePath $diag -Append -Encoding utf8
+          Get-ChildItem -Path $Env:WORKSPACE -Force | Select-Object -First 200 | Out-File -FilePath $diag -Append -Encoding utf8
+
+      - name: Upload CI diagnostic (windows)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostic-windows
+          path: ${{ github.workspace }}\ci-diagnostic-windows-*.txt

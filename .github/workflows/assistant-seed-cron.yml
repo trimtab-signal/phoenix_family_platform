@@ -1,0 +1,41 @@
+name: "Assistant Daily Seed"
+
+on:
+  schedule:
+    - cron: '0 9 * * *' # Every day at 09:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Call assistant seed endpoint"
+        # Only run this step if the repository secret ALLOW_EXTERNAL_API is explicitly set to '1'
+        if: ${{ secrets.ALLOW_EXTERNAL_API == '1' }}
+        env:
+          ASSISTANT_BASE_URL: ${{ secrets.ASSISTANT_BASE_URL }}
+          ASSISTANT_TOKEN: ${{ secrets.ASSISTANT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ASSISTANT_BASE_URL:-}" ] || [ -z "${ASSISTANT_TOKEN:-}" ]; then
+            echo "Missing required secrets ASSISTANT_BASE_URL or ASSISTANT_TOKEN"
+            exit 1
+          fi
+
+          echo "Posting to ${ASSISTANT_BASE_URL}/api/assistant/seed-daily"
+          # Try up to 3 times with exponential backoff
+          attempt=0
+          until [ $attempt -ge 3 ]
+          do
+            status=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${ASSISTANT_BASE_URL}/api/assistant/seed-daily" -H "Authorization: Bearer ${ASSISTANT_TOKEN}" -H "Content-Type: application/json") || true
+            echo "HTTP status: $status"
+            if [ "$status" = "200" ] || [ "$status" = "201" ] || [ "$status" = "202" ]; then
+              echo "Seed request accepted"
+              exit 0
+            fi
+            attempt=$((attempt+1))
+            sleep $((attempt * 5))
+          done
+
+          echo "Failed to POST seed-daily after retries"
+          exit 1

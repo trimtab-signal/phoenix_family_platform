@@ -1,0 +1,30 @@
+name: PR privacy reminder
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post privacy checklist comment
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const pr = context.payload.pull_request
+            if (!pr) {
+              console.log('No pull request payload.');
+              return;
+            }
+            const owner = context.repo.owner
+            const repo = context.repo.repo
+            const prNumber = pr.number
+            const body = `Thanks for the PR! Quick privacy checklist:\n\n- Does this PR add or enable any outbound network calls or integrations? If yes, ensure a security review has been completed.\n- If this PR enables scheduled assistant seeding, make sure repository secret \`ALLOW_EXTERNAL_API\` is set to '1' only after explicit approval.\n- Ensure any new secrets are added to repository secrets and are not hard-coded.\n\nPlease confirm by replying in this PR and/or add the label \`privacy-review-required\` if you need manual review.`
+            await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body })
+            try {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: prNumber, labels: ['privacy-review-required'] })
+            } catch (e) {
+              console.log('Failed to add label (maybe it does not exist).', e.message)
+            }

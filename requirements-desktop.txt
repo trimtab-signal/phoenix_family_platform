@@ -1,0 +1,11 @@
+Kivy==2.3.1
+kivy-deps.angle==0.4.0
+kivy-deps.glew==0.3.1
+Kivy-Garden==0.1.5
+kivy_deps.sdl2==0.8.0
+kivymd==1.2.0
+customtkinter==5.2.2
+pypiwin32==223
+pywin32==311
+tk==0.1.0
+ttkthemes==3.2.2
